@@ -1,3 +1,3 @@
 fn main() {
-    println!("wassup");
+    println!("test2");
 }
