@@ -4,4 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-rustqlite = "0.31.0"
+rusqlite = "0.31.0"
+eframe = "0.28"
+egui_extras = "0.28"
+chrono = "0.4"
