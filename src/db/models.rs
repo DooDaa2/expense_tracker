@@ -1,3 +1,4 @@
+#[derive(Debug, Clone)]
 pub struct Expense {
     pub id: Option<i32>,
     pub user_id: i32,
@@ -8,6 +9,7 @@ pub struct Expense {
     pub timestamp: i64,
 }
 
+#[derive(Debug, Clone)]
 
 pub struct User {
     pub id: Option<i32>,
@@ -15,5 +17,7 @@ pub struct User {
     pub email: String,
     pub password_hash: String,
 }
+
+
 
 
