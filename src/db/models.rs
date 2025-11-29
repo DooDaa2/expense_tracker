@@ -54,6 +54,7 @@ pub struct Expense {
     pub timestamp: i64,
 }
 
+#[derive(Debug, Clone)]
 
 pub struct User {
     pub id: Option<i32>,
