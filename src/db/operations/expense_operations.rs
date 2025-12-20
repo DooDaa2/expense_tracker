@@ -1,30 +1,14 @@
 use rusqlite::{params, Connection, Result};
-use crate::db::models::Expense;
+use crate::db::models::{Category, Expense};
+
+use std::str::FromStr;
+use std::sync::Arc;
 
 pub struct ExpenseDB {
-    pub conn: Connection,
+    pub conn: Arc<Connection>,
 }
 
-impl ExpenseDB{
-    pub fn new(path: &str) -> Result<Self> {
-        let conn = Connection::open(path)?;
-        
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS expenses (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL,
-                amount REAL NOT NULL,
-                category TEXT NOT NULL,
-                store_name TEXT,
-                description TEXT,
-                timestamp INTEGER NOT NULL,
-                FOREIGN KEY(user_id) REFERENCES users(id)
-            )",
-            [],
-        )?;
-
-        Ok(Self { conn })
-    }
+impl ExpenseDB {
 
     pub fn add_expense(&self, expense: &Expense) -> Result<()> {
         self.conn.execute(
@@ -33,7 +17,7 @@ impl ExpenseDB{
             params![
                 expense.user_id,
                 expense.amount,
-                expense.category,
+                expense.category.to_string(),
                 expense.store_name,
                 expense.description,
                 expense.timestamp
@@ -53,7 +37,7 @@ impl ExpenseDB{
                 id: row.get(0)?,
                 user_id: row.get(1)?,
                 amount: row.get(2)?,
-                category: row.get(3)?,
+                category: Category::from_str(row.get::<_, String>(3)?.as_str()).unwrap(),
                 store_name: row.get(4)?,
                 description: row.get(5)?,
                 timestamp: row.get(6)?,
@@ -66,7 +50,7 @@ impl ExpenseDB{
     pub fn delete_expense(&self, expense_id: i32) -> Result<()> {
         self.conn.execute(
             "DELETE FROM expenses 
-            WHERE id = ?1",
+            WHERE id = ?1 AND user_id = ?2",
             params![expense_id],
         )?;
         Ok(())
@@ -79,11 +63,12 @@ impl ExpenseDB{
             WHERE id = ?6 AND user_id = ?7",
             params![
                 expense.amount,
-                expense.category,
+                expense.category.to_string(),
                 expense.store_name,
                 expense.description,
                 expense.timestamp,
-                expense.id
+                expense.id,
+                expense.user_id
             ],
         )?;
         Ok(())
@@ -108,6 +93,7 @@ impl ExpenseDB{
         .unwrap()
         .and_hms_opt(0, 0, 0)
         .unwrap()
+        .and_utc()
         .timestamp();
 
     let end_timestamp = if month == 12 {
@@ -118,6 +104,7 @@ impl ExpenseDB{
     .unwrap()
     .and_hms_opt(0, 0, 0)
     .unwrap()
+    .and_utc()
     .timestamp();
 
     let mut stmt = self.conn.prepare(
@@ -133,7 +120,7 @@ impl ExpenseDB{
             id: row.get(0)?,
             user_id: row.get(1)?,
             amount: row.get(2)?,
-            category: row.get(3)?,
+            category: Category::from_str(row.get::<_, String>(3)?.as_str()).unwrap(),
             store_name: row.get(4)?,
             description: row.get(5)?,
             timestamp: row.get(6)?,

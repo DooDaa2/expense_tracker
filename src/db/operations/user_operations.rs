@@ -3,29 +3,14 @@ use crate::db::models::User;
 use argon2::{Argon2, PasswordHasher, PasswordVerifier};
 use argon2::password_hash::{SaltString, PasswordHash};
 use rand::rngs::OsRng;
-
+use std::sync::Arc;
 
 pub struct UserDB {
-    pub conn: Connection,
+    pub conn: Arc<Connection>,
 }
 
 impl UserDB {
-    pub fn new(path: &str) -> Result<Self> {
-        let conn = Connection::open(path)?;
-        
-        conn.execute(
-            "CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL UNIQUE,
-                email TEXT NOT NULL UNIQUE,
-                password_hash TEXT NOT NULL
-            )",
-            [],
-        )?;
-
-        Ok(Self { conn })
-    }
-
+    
     pub fn register_user(&self, username: &str, email: &str, password: &str) -> Result<()> {
         
         let salt = SaltString::generate(&mut OsRng); 
@@ -75,7 +60,7 @@ impl UserDB {
 
     pub fn get_user (&self, user_id: i32) -> Result<Option<User>> {
         let mut stmt = self.conn.prepare(
-            "SELECT id, username, email FROM users WHERE id = ?1"
+            "SELECT id, username, email, password_hash FROM users WHERE id = ?1"
         )?;
 
         let result = stmt.query_row([user_id], |row| {
