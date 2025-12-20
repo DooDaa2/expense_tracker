@@ -1,0 +1,224 @@
+import { LineEdit, Button } from "std-widgets.slint";
+
+export component ExtractPage {
+
+    // ===== STATE =====
+    in-out property <bool> is_monthly: true;
+    in-out property <string> month;
+    in-out property <string> year;
+
+    // ===== EVENTS =====
+    callback back_clicked();
+    callback extract_clicked();
+
+    Rectangle {
+        width: 414px;
+        height: 896px;
+        background: white;
+
+        VerticalLayout {
+            spacing: 20px;
+
+            // ===== HEADER =====
+            Rectangle {
+                height: 180px;
+                background: @linear-gradient(
+                    180deg,
+                    #438883 0%,
+                    #2F7E79 100%
+                );
+
+                VerticalLayout {
+                    padding: 24px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        padding-top: 90px;
+
+                        Text {
+                            text: "<";
+                            color: white;
+                            font-size: 24px;
+
+                            TouchArea {
+                                clicked => {
+                                    root.back_clicked();
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: "Extract Report";
+                            color: white;
+                            font-size: 18px;
+                            font-weight: 600;
+                        }
+
+                        Rectangle { width: 24px; }
+                    }
+                }
+            }
+
+            // ===== FORM CARD =====
+            Rectangle {
+                border-radius: 20px;
+                background: white;
+
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 18px;
+
+                    // ===== PERIOD LABEL =====
+                    Text {
+                        text: "PERIOD";
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #2f2f2f;
+                    }
+
+                    // ===== PERIOD SELECT (RADIO STYLE) =====
+                    VerticalLayout {
+                        spacing: 12px;
+                        padding-bottom: 400px;
+
+                        // ---- Monthly ----
+                        Rectangle {
+                            height: 44px;
+                            border-radius: 8px;
+                            background: root.is_monthly ? #d7ecea : #e0e0e0;
+
+                            HorizontalLayout {
+                                padding: 12px;
+                                spacing: 12px;
+
+                                Rectangle {
+                                    width: 18px;
+                                    height: 18px;
+                                    border-radius: 9px;
+                                    background: root.is_monthly ? #438883 : #bbb;
+                                }
+
+                                Text {
+                                    text: "Monthly";
+                                    font-size: 14px;
+                                    font-weight: 500;
+                                    color: #000;
+                                }
+                            }
+
+                            TouchArea {
+                                clicked => {
+                                    root.is_monthly = true;
+                                }
+                            }
+                        }
+
+                        // ---- Yearly ----
+                        Rectangle {
+                            height: 44px;
+                            border-radius: 8px;
+                            background: !root.is_monthly ? #d7ecea : #e0e0e0;
+
+                            HorizontalLayout {
+                                padding: 12px;
+                                spacing: 12px;
+
+                                Rectangle {
+                                    width: 18px;
+                                    height: 18px;
+                                    border-radius: 9px;
+                                    background: !root.is_monthly ? #438883 : #bbb;
+                                }
+
+                                Text {
+                                    text: "Yearly";
+                                    font-size: 14px;
+                                    font-weight: 500;
+                                    color: #000;
+                                }
+                            }
+
+                            TouchArea {
+                                clicked => {
+                                    root.is_monthly = false;
+                                }
+                            }
+                        }
+                    }
+
+                    // ===== MONTH (ONLY IF MONTHLY) =====
+                    if (root.is_monthly): VerticalLayout {
+                        spacing: 6px;
+                        
+                        Text {
+                            text: "MONTH";
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: #2f2f2f;
+                        }
+
+                        Rectangle {
+                            height: 44px;
+                            border-radius: 8px;
+                            background: #e0e0e0;
+
+                            LineEdit {
+                                width: parent.width;
+                                height: parent.height;
+                                text: root.month;
+                                placeholder-text: "January";
+                            }
+                        }
+                    }
+
+                    // ===== YEAR (ONLY IF YEARLY) =====
+                    if (!root.is_monthly): VerticalLayout {
+                        spacing: 6px;
+
+                        Text {
+                            text: "YEAR";
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: #2f2f2f;
+                        }
+
+                        Rectangle {
+                            height: 44px;
+                            border-radius: 8px;
+                            background: #e0e0e0;
+
+                            LineEdit {
+                                width: parent.width;
+                                height: parent.height;
+                                text: root.year;
+                                placeholder-text: "2025";
+                            }
+                        }
+                    }
+
+                    // ===== EXTRACT BUTTON =====
+                    Rectangle {
+                        height: 52px;
+                        border-radius: 40px;
+
+                        background: @linear-gradient(
+                            180deg,
+                            #69AEA9 0%,
+                            #3F8782 100%
+                        );
+
+                        Button {
+                            width: parent.width;
+                            height: parent.height;
+                            text: "Extract";
+
+                            clicked => {
+                                root.extract_clicked();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

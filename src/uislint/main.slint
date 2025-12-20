@@ -1,0 +1,181 @@
+import { Button } from "std-widgets.slint";
+
+import { LoginPage } from "login.slint";
+import { SignupPage } from "signup.slint";
+import { HomePage } from "home.slint";
+import { AddExpensePage } from "add_expense.slint";
+import { ExtractPage } from "extract.slint";
+import { StatisticsPage } from "statistics.slint";
+import { ProfilePage } from "profile.slint";
+
+//
+// =====================
+// PAGE ENUM
+// =====================
+enum Page {
+    Login,
+    Signup,
+    Home,
+    AddExpense,
+    Extract,
+    Statistics,
+    Profile
+}
+
+//
+// =====================
+// NAV BUTTON
+// =====================
+component NavButton {
+    in property <string> text;
+    in property <bool> active;
+    callback clicked();
+
+    Rectangle {
+        width: 56px;
+        height: 40px;
+        border-radius: 20px;
+        background: active ? #438883 : transparent;
+
+        Text {
+            text: root.text;
+            color: active ? white : #555;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 12px;
+        }
+
+        TouchArea {
+            clicked => { root.clicked(); }
+        }
+    }
+}
+
+//
+// =====================
+// APP ROOT
+// =====================
+export component AppWindow inherits Window {
+
+    width: 414px;
+    height: 896px;
+
+    in-out property <Page> current_page: Page.Login;
+
+    Rectangle {
+        background: white;
+
+        VerticalLayout {
+            spacing: 0px;
+
+            // =====================
+            // MAIN CONTENT AREA
+            // =====================
+            Rectangle {
+                height:
+                    (root.current_page == Page.Login
+                     || root.current_page == Page.Signup)
+                    ? parent.height
+                    : parent.height - 72px;
+
+                background: white;
+
+                // ---------- AUTH ----------
+                if (root.current_page == Page.Login): LoginPage {
+                    login_clicked => { root.current_page = Page.Home; }
+                    signup_clicked => { root.current_page = Page.Signup; }
+                }
+
+                if (root.current_page == Page.Signup): SignupPage {
+                    login_clicked => { root.current_page = Page.Login; }
+                }
+
+                // ---------- MAIN ----------
+                if (root.current_page == Page.Home): HomePage {}
+
+                if (root.current_page == Page.AddExpense): AddExpensePage {
+                    back_clicked => { root.current_page = Page.Home; }
+                }
+
+                if (root.current_page == Page.Extract): ExtractPage {
+                    back_clicked => { root.current_page = Page.Profile; }
+                }
+
+                if (root.current_page == Page.Statistics): StatisticsPage {
+                    back_clicked => { root.current_page = Page.Home; }
+                }
+
+                if (root.current_page == Page.Profile): ProfilePage {
+                    back_clicked => { root.current_page = Page.Home; }
+                }
+            }
+
+            // =====================
+            // BOTTOM NAV (ONLY MAIN PAGES)
+            // =====================
+            if (root.current_page != Page.Login
+                && root.current_page != Page.Signup): Rectangle {
+
+                height: 72px;
+                background: #ffffff;
+
+                VerticalLayout {
+                    spacing: 0px;
+
+                    Rectangle {
+                        height: 1px;
+                        background: #e0e0e0;
+                    }
+
+                    HorizontalLayout {
+                        padding: 12px;
+                        alignment: space-around;
+
+                        NavButton {
+                            text: "Home";
+                            active: root.current_page == Page.Home;
+                            clicked => { root.current_page = Page.Home; }
+                        }
+
+                        NavButton {
+                            text: "Stats";
+                            active: root.current_page == Page.Statistics;
+                            clicked => { root.current_page = Page.Statistics; }
+                        }
+
+                        Rectangle {
+                            width: 56px;
+                            height: 56px;
+                            border-radius: 28px;
+                            background: #438883;
+
+                            Text {
+                                text: "+";
+                                color: white;
+                                horizontal-alignment: center;
+                                vertical-alignment: center;
+                                font-size: 24px;
+                            }
+
+                            TouchArea {
+                                clicked => { root.current_page = Page.AddExpense; }
+                            }
+                        }
+
+                        NavButton {
+                            text: "Extract";
+                            active: root.current_page == Page.Extract;
+                            clicked => { root.current_page = Page.Extract; }
+                        }
+
+                        NavButton {
+                            text: "Profile";
+                            active: root.current_page == Page.Profile;
+                            clicked => { root.current_page = Page.Profile; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

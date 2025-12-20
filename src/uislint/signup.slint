@@ -1,0 +1,151 @@
+import { Button, CheckBox, LineEdit } from "std-widgets.slint";
+
+export component SignupPage {
+
+    // ---- State ----
+    in-out property <string> email;
+    in-out property <string> password;
+    in-out property <string> confirm_password;
+    in-out property <bool> remember_me;
+
+    // ---- Events ----
+    callback signup_clicked();
+    callback login_clicked();
+
+    Rectangle {
+        width: 414px;
+        height: 800px;
+        background: white;
+
+        VerticalLayout {
+            padding: 24px;
+            spacing: 22px;
+            alignment: start;
+
+            // ===== Title =====
+            Text {
+                text: "Sign Up";
+                font-size: 32px;
+                font-weight: 700;
+                color: #438883;
+            }
+
+            // ===== Email =====
+            Text {
+                text: "Email";
+                font-size: 12px;
+                color: #2f2f2f;
+            }
+
+            Rectangle {
+                height: 42px;
+                border-radius: 6px;
+                background: #e0e0e0;
+
+                LineEdit {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.email;
+                    placeholder-text: "example@gmail.com";
+                }
+            }
+
+            // ===== Password =====
+            Text {
+                text: "Password";
+                font-size: 12px;
+                color: #2f2f2f;
+            }
+
+            Rectangle {
+                height: 42px;
+                border-radius: 6px;
+                background: #e0e0e0;
+
+                LineEdit {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.password;
+                    placeholder-text: "********";
+                }
+            }
+
+            // ===== Confirm Password =====
+            Text {
+                text: "Confirm Password";
+                font-size: 12px;
+                color: #2f2f2f;
+            }
+
+            Rectangle {
+                height: 42px;
+                border-radius: 6px;
+                background: #e0e0e0;
+
+                LineEdit {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.confirm_password;
+                    placeholder-text: "********";
+                }
+            }
+
+            // ===== Remember Me =====
+            HorizontalLayout {
+                spacing: 8px;
+
+                CheckBox {
+                    checked: root.remember_me;
+                }
+
+                Text {
+                    text: "Remember me";
+                    font-size: 13px;
+                    color: black;
+                }
+            }
+
+            // ===== Sign Up Button =====
+            Rectangle {
+                height: 52px;
+                border-radius: 40px;
+
+                background: @linear-gradient(
+                    180deg,
+                    #69AEA9 0%,
+                    #3F8782 100%
+                );
+
+                Button {
+                    width: parent.width;
+                    height: parent.height;
+                    text: "Sign Up";
+
+                    clicked => root.signup_clicked();
+                }
+            }
+
+            // ===== Footer =====
+            HorizontalLayout {
+                spacing: 6px;
+
+                Text {
+                    text: "Already have an account?";
+                    font-size: 14px;
+                    color: #444;
+                }
+
+                Text {
+                    text: "Log In";
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #438883;
+
+                    TouchArea {
+                        clicked => root.login_clicked();
+                    }
+                }
+            }
+        }
+    }
+}
