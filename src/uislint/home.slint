@@ -1,0 +1,277 @@
+import { ScrollView } from "std-widgets.slint";
+
+//
+// =====================
+// TRANSACTION ITEM
+// =====================
+component TransactionItem {
+    in property <string> title;
+    in property <string> date;
+    in property <string> amount;
+    in property <bool> positive;
+
+    Rectangle {
+        height: 46px;        // 🔽 reduced height
+        border-radius: 12px;
+        background: #f0f6f5;
+
+        HorizontalLayout {
+            padding: 8px;    // 🔽 reduced padding
+            alignment: space-between;
+
+            VerticalLayout {
+                spacing: 2px;
+
+                Text {
+                    text: root.title;
+                    font-size: 15px;
+                    font-weight: 500;
+                    color: black;
+                }
+
+                Text {
+                    text: root.date;
+                    font-size: 11px;
+                    color: #666;
+                }
+            }
+
+            Text {
+                text: root.amount;
+                font-size: 15px;
+                font-weight: 600;
+                color: root.positive ? #25A969 : #F95B51;
+            }
+        }
+    }
+}
+
+//
+// =====================
+// ACTION BUTTON
+// =====================
+component ActionButton {
+    in property <string> text;
+    callback clicked();
+
+    Rectangle {
+        width: 70px;
+        height: 32px;
+        border-radius: 16px;
+        background: #ffffff;
+
+        Text {
+            text: root.text;
+            color: #2F7E79;
+            font-size: 12px;
+            font-weight: 600;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+
+        TouchArea {
+            clicked => { root.clicked(); }
+        }
+    }
+}
+
+//
+// =====================
+// HOME PAGE
+// =====================
+export component HomePage {
+
+    in property <string> user_name: "Enjelin Morgeana";
+    in property <float> total_balance: 2548.00;
+    in property <float> left_budget: 1840.00;
+    in property <float> expenses: 284.00;
+
+    callback add_balance();
+    callback send_balance();
+    callback request_balance();
+
+    Rectangle {
+        width: 414px;
+        height: 896px;
+        background: white;
+
+        VerticalLayout {
+            spacing: 0px;
+
+            // ===== HEADER =====
+            Rectangle {
+                height: 140px;
+                background: @linear-gradient(
+                    180deg,
+                    #438883 0%,
+                    #2F7E79 100%
+                );
+
+                VerticalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    padding-top: 80px;
+                    spacing: 8px;
+
+                    Text {
+                        text: "Good afternoon,";
+                        color: #e0f2f1;
+                        font-size: 14px;
+                    }
+
+                    Text {
+                        text: root.user_name;
+                        color: white;
+                        font-size: 22px;
+                        font-weight: 600;
+                    }
+                }
+            }
+
+            // ===== SCROLLABLE CONTENT =====
+            ScrollView {
+                VerticalLayout {
+                    spacing: 0px;
+
+                    // ===== BALANCE CARD =====
+                    Rectangle {
+                        padding-top: 8px;
+                        padding-bottom: 30px;
+                        height: 150px;
+                        background: white;
+
+                        Rectangle {
+                            x: 20px;
+                            y: 10px;
+                            width: parent.width - 40px;
+                            height: 150px;
+                            border-radius: 20px;
+                            background: #2F7E79;
+
+                            VerticalLayout {
+                                padding: 16px;
+                                spacing: 8px;
+
+                                Text {
+                                    text: "Total Balance";
+                                    color: #cfe9e7;
+                                    font-size: 12px;
+                                }
+
+                                Text {
+                                    text: "$ " + root.total_balance;
+                                    color: white;
+                                    font-size: 28px;
+                                    font-weight: 700;
+                                }
+
+                                HorizontalLayout {
+                                    spacing: 32px;
+
+                                    VerticalLayout {
+                                        spacing: 2px;
+
+                                        Text {
+                                            text: "Left in budget";
+                                            color: #cfe9e7;
+                                            font-size: 10px;
+                                        }
+
+                                        Text {
+                                            text: "$ " + root.left_budget;
+                                            color: white;
+                                            font-size: 14px;
+                                            font-weight: 600;
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        spacing: 2px;
+
+                                        Text {
+                                            text: "Expenses";
+                                            color: #cfe9e7;
+                                            font-size: 10px;
+                                        }
+
+                                        Text {
+                                            text: "$ " + root.expenses;
+                                            color: white;
+                                            font-size: 14px;
+                                            font-weight: 600;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // ===== TRANSACTIONS HEADER =====
+                    HorizontalLayout {
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        height: 40px;
+
+                        padding-top: 20px;
+                        
+                        alignment: space-between;
+
+                        Text {
+                            text: "Transactions History";
+                            font-size: 16px;
+                            font-weight: 50;
+                            color: black;
+                        }
+
+                        Text {
+                            text: "See all";
+                            font-size: 14px;
+                            color: #438883;
+                        }
+                    }
+
+                    // ===== TRANSACTIONS LIST =====
+                    VerticalLayout {
+                        padding-top: 20px;
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        padding-bottom: 12px;
+                        spacing: 15px;   // 🔽 tighter spacing
+
+                        TransactionItem {
+                            title: "Upwork";
+                            height:40px;
+                            date: "Today";
+                            amount: "+ $850.00";
+                            positive: true;
+                        }
+
+                        TransactionItem {
+                            height:40px;
+                            title: "Transfer";
+                            date: "Yesterday";
+                            amount: "- $85.00";
+                            positive: false;
+                        }
+
+                        TransactionItem {
+                            height:40px;
+                            title: "Paypal";
+                            date: "Jan 30, 2022";
+                            amount: "+ $1,406.00";
+                            positive: true;
+                        }
+
+                        TransactionItem {
+                            height:40px;
+                            title: "Youtube";
+                            date: "Jan 16, 2022";
+                            amount: "- $11.99";
+                            positive: false;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

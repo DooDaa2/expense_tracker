@@ -1,0 +1,185 @@
+import { LineEdit, Button } from "std-widgets.slint";
+
+export component AddExpensePage {
+
+    in-out property <string> category;
+    in-out property <string> name;
+    in-out property <string> amount;
+    in-out property <string> description;
+
+    callback back_clicked();
+    callback save_clicked();
+
+    Rectangle {
+        width: 414px;
+        height: 896px;
+        background: white;
+
+        VerticalLayout {
+            spacing: 20px;
+
+            // ===== HEADER =====
+            Rectangle {
+                height: 200px;
+                background: @linear-gradient(
+                    180deg,
+                    #438883 0%,
+                    #2F7E79 100%
+                );
+
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 12px;
+
+                    HorizontalLayout {
+                        alignment: space-between;
+                        padding-top: 40px;
+
+                        Text {
+                            text: "<";
+                            color: white;
+                            font-size: 24px;
+
+                            TouchArea {
+                                clicked => root.back_clicked();
+                            }
+                        }
+
+                        Text {
+                            text: "Add Expense";
+                            color: white;
+                            font-size: 18px;
+                            font-weight: 600;
+                            
+                        }
+
+                        Rectangle { width: 24px; }
+                    }
+                }
+            }
+
+            // ===== FORM CARD =====
+            Rectangle {
+                height: 700px;
+                border-radius: 20px;
+                background: white;
+
+                VerticalLayout {
+                    padding: 24px;
+                    spacing: 18px;
+
+                    // CATEGORY
+                    Text {
+                        text: "CATEGORY";
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #2f2f2f; 
+                        height:20px;
+                    }
+
+                    Rectangle {
+                        height: 44px;
+                        border-radius: 8px;
+                        background: #e0e0e0;
+
+                        LineEdit {
+                            width: parent.width;
+                            height: parent.height;
+                            text: root.category;
+                            placeholder-text: "Entertainment";
+                        }
+                    }
+
+                    // NAME
+                    Text {
+                        text: "NAME";
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #2f2f2f;
+                        height:20px;
+
+                    }
+
+                    Rectangle {
+                        height: 44px;
+                        border-radius: 8px;
+                        background: #e0e0e0;
+
+                        LineEdit {
+                            width: parent.width;
+                            height: parent.height;
+                            text: root.name;
+                            placeholder-text: "Netflix";
+                        }
+                    }
+
+                    // AMOUNT
+                    Text {
+                        text: "AMOUNT";
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #2f2f2f;
+                      height:20px;
+
+                    }
+
+                    Rectangle {
+                        height: 44px;
+                        border-radius: 8px;
+                        background: #e0e0e0;
+
+                        LineEdit {
+                            width: parent.width;
+                            height: parent.height;
+                            text: root.amount;
+                            placeholder-text: "$ 48.00";
+                        }
+                    }
+
+                    // DESCRIPTION
+                    Text {
+                        text: "DESCRIPTION";
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #2f2f2f;
+                       height:20px;
+
+                    }
+
+                    Rectangle {
+                        height: 60px;
+                        border-radius: 8px;
+                        background: #e0e0e0;
+
+                        LineEdit {
+                            width: parent.width;
+                            height: parent.height;
+                            text: root.description;
+                            placeholder-text: "Optional";
+                        }
+                    }
+
+                    // SAVE BUTTON
+                    Rectangle {
+                        height: 52px;
+                        border-radius: 40px;
+
+                        background: @linear-gradient(
+                            180deg,
+                            #69AEA9 0%,
+                            #3F8782 100%
+                        );
+
+                        Button {
+                            width: parent.width;
+                            height: parent.height;
+                            text: "Save Expense";
+
+                            clicked => root.save_clicked();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -2,10 +2,12 @@
 name = "expense_tracker"
 version = "0.1.0"
 edition = "2024"
-
 [dependencies]
-rusqlite = { version = "0.31.0", features = ["bundled"] }
-chrono = "0.4"
-argon2 = "0.5"
-text_io = "0.1"
 rand = "0.8"
+text_io = "0.1"
+eframe = "0.28"
+egui_extras = "0.28"
+chrono = "0.4"
+rusqlite = { version = "0.31", features = ["bundled"] }
+argon2 = "0.5"
+slint = "1.14.1"
