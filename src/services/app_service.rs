@@ -55,10 +55,6 @@ impl AppService {
         self.expense_service.list_expenses(user_id)
     }
 
-    pub fn delete_expense(&self, expense_id: i32) -> Result<(), ExpenseError> {
-        self.expense_service.delete_expense(expense_id)
-    }
-
     pub fn update_expense(
         &self,
         id: i32,

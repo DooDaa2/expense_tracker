@@ -121,14 +121,6 @@ impl ExpenseService {
         Ok(expenses.into_iter().map(ExpenseDTO::from).collect())
     }
 
-    pub fn delete_expense(&self, expense_id: i32) -> Result<(), ExpenseError> {
-        self.expense_db
-            .delete_expense(expense_id)
-            .map_err(|e| ExpenseError::DatabaseError(e.to_string()))?;
-
-        Ok(())
-    }
-
     pub fn update_expense(
         &self,
         id: i32,

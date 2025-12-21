@@ -47,14 +47,7 @@ impl ExpenseDB {
         Ok(rows.filter_map(|x| x.ok()).collect())
     }
 
-    pub fn delete_expense(&self, expense_id: i32) -> Result<()> {
-        self.conn.execute(
-            "DELETE FROM expenses 
-            WHERE id = ?1 AND user_id = ?2",
-            params![expense_id],
-        )?;
-        Ok(())
-    }
+
 
     pub fn update_expense(&self, expense: &Expense) -> Result<()> {
         self.conn.execute(
