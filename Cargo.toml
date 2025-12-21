@@ -11,3 +11,4 @@ chrono = "0.4"
 rusqlite = { version = "0.31", features = ["bundled"] }
 argon2 = "0.5"
 slint = "1.14.1"
+regex = "1.12.2"

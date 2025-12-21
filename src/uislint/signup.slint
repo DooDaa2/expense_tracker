@@ -3,6 +3,7 @@ import { Button, CheckBox, LineEdit } from "std-widgets.slint";
 export component SignupPage {
 
     // ---- State ----
+    in-out property <string> username;
     in-out property <string> email;
     in-out property <string> password;
     in-out property <string> confirm_password;
@@ -28,6 +29,26 @@ export component SignupPage {
                 font-size: 32px;
                 font-weight: 700;
                 color: #438883;
+            }
+
+            // ===== Username =====
+            Text {
+                text: "Username";
+                font-size: 12px;
+                color: #2f2f2f;
+            }
+
+            Rectangle {
+                height: 42px;
+                border-radius: 6px;
+                background: #e0e0e0;
+
+                LineEdit {
+                    width: parent.width;
+                    height: parent.height;
+                    text: root.username;
+                    placeholder-text: "johndoe";
+                }
             }
 
             // ===== Email =====

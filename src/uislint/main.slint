@@ -62,6 +62,35 @@ export component AppWindow inherits Window {
 
     in-out property <Page> current_page: Page.Login;
 
+// ===== App State =====
+in-out property <string> category;
+in-out property <string> name;
+in-out property <string> amount;
+in-out property <string> description;
+
+in-out property <float> total_balance;
+in-out property <float> left_budget;
+in-out property <float> expenses;
+in-out property <string> user_name;
+
+in-out property <string> signup_username;
+in-out property <string> signup_email;
+in-out property <string> signup_password;
+
+    // ===== Callbacks =====
+    callback login_clicked(string, string);
+    callback signup_clicked();
+    callback signup_page_signup_clicked();
+    callback signup_page_login_clicked();
+    callback add_expense_save_clicked();
+    callback extract_clicked();
+    callback invite_clicked();
+    callback account_info_clicked();
+    callback privacy_clicked();
+    callback extract_summary_clicked();
+    callback security_clicked();
+    callback data_privacy_clicked();
+
     Rectangle {
         background: white;
 
@@ -69,7 +98,7 @@ export component AppWindow inherits Window {
             spacing: 0px;
 
             // =====================
-            // MAIN CONTENT AREA
+            // MAIN CONTENT
             // =====================
             Rectangle {
                 height:
@@ -80,52 +109,89 @@ export component AppWindow inherits Window {
 
                 background: white;
 
-                // ---------- AUTH ----------
-                if (root.current_page == Page.Login): LoginPage {
-                    login_clicked => { root.current_page = Page.Home; }
-                    signup_clicked => { root.current_page = Page.Signup; }
+                // ===== LOGIN =====
+                LoginPage {
+                    visible: root.current_page == Page.Login;
+
+                    login_clicked(username, password) => {
+                        root.login_clicked(username, password);
+                    }
+                    signup_clicked => { root.signup_clicked(); }
                 }
 
-                if (root.current_page == Page.Signup): SignupPage {
-                    login_clicked => { root.current_page = Page.Login; }
+SignupPage {
+    visible: root.current_page == Page.Signup;
+
+    username <=> root.signup_username;
+    email <=> root.signup_email;
+    password <=> root.signup_password;
+
+    signup_clicked => { root.signup_page_signup_clicked(); }
+    login_clicked => { root.signup_page_login_clicked(); }
+}
+
+
+HomePage {
+    visible: root.current_page == Page.Home;
+
+    total_balance: root.total_balance;
+    left_budget: root.left_budget;
+    expenses: root.expenses;
+    user_name: root.user_name;
+}
+
+                // ===== ADD EXPENSE =====
+AddExpensePage {
+    visible: root.current_page == Page.AddExpense;
+
+    category <=> root.category;
+    name <=> root.name;
+    amount <=> root.amount;
+    description <=> root.description;
+
+    back_clicked => { root.current_page = Page.Home; }
+    save_clicked => { root.add_expense_save_clicked(); }
+}
+
+
+                // ===== EXTRACT =====
+                ExtractPage {
+                    visible: root.current_page == Page.Extract;
+
+                    extract_clicked => { root.extract_clicked(); }
                 }
 
-                // ---------- MAIN ----------
-                if (root.current_page == Page.Home): HomePage {}
-
-                if (root.current_page == Page.AddExpense): AddExpensePage {
-                    back_clicked => { root.current_page = Page.Home; }
+                // ===== STATISTICS =====
+                StatisticsPage {
+                    visible: root.current_page == Page.Statistics;
                 }
 
-                if (root.current_page == Page.Extract): ExtractPage {
-                    back_clicked => { root.current_page = Page.Profile; }
-                }
+                // ===== PROFILE =====
+                ProfilePage {
+                    visible: root.current_page == Page.Profile;
 
-                if (root.current_page == Page.Statistics): StatisticsPage {
-                    back_clicked => { root.current_page = Page.Home; }
-                }
-
-                if (root.current_page == Page.Profile): ProfilePage {
-                    back_clicked => { root.current_page = Page.Home; }
+                    invite_clicked => { root.invite_clicked(); }
+                    account_info_clicked => { root.account_info_clicked(); }
+                    privacy_clicked => { root.privacy_clicked(); }
+                    extract_summary_clicked => { root.extract_summary_clicked(); }
+                    security_clicked => { root.security_clicked(); }
+                    data_privacy_clicked => { root.data_privacy_clicked(); }
                 }
             }
 
             // =====================
-            // BOTTOM NAV (ONLY MAIN PAGES)
+            // BOTTOM NAV
             // =====================
-            if (root.current_page != Page.Login
-                && root.current_page != Page.Signup): Rectangle {
+            Rectangle {
+                visible:
+                    root.current_page != Page.Login
+                    && root.current_page != Page.Signup;
 
                 height: 72px;
-                background: #ffffff;
+                background: white;
 
                 VerticalLayout {
-                    spacing: 0px;
-
-                    Rectangle {
-                        height: 1px;
-                        background: #e0e0e0;
-                    }
+                    Rectangle { height: 1px; background: #e0e0e0; }
 
                     HorizontalLayout {
                         padding: 12px;

@@ -2,12 +2,15 @@ import { Button, CheckBox, LineEdit } from "std-widgets.slint";
 
 export component LoginPage {
 
-    in-out property <string> email;
-    in-out property <string> password;
+in-out property <string> username;
+in-out property <string> password;
+
     in-out property <bool> remember_me;
 
-    callback login_clicked();
-    callback signup_clicked();
+callback login_clicked(string, string);
+callback signup_clicked();
+
+
 
     Rectangle {
         width: 414px;
@@ -27,9 +30,9 @@ export component LoginPage {
                 color: #438883;
             }
 
-            // ===== Email =====
+            // ===== Username =====
             Text {
-                text: "Email";
+                text: "Username";
                 font-size: 12px;
                 color: #2f2f2f;
             }
@@ -42,8 +45,8 @@ export component LoginPage {
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.email;
-                    placeholder-text: "example@gmail.com";
+                    text: root.username;
+                    placeholder-text: "ahmed12";
                 }
             }
 
@@ -98,7 +101,7 @@ export component LoginPage {
                     height: parent.height;
                     text: "Log In";
 
-                    clicked => root.login_clicked();
+                    clicked => root.login_clicked(root.username, root.password);
                 }
             }
 

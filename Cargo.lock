@@ -1812,6 +1812,7 @@ dependencies = [
  "eframe",
  "egui_extras",
  "rand",
+ "regex",
  "rusqlite",
  "slint",
  "text_io",

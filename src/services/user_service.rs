@@ -52,27 +52,38 @@ impl UserService {
     }
 
 
-    pub fn register(&self, username: &str, email: &str, password: &str) -> Result<(), AuthError> {
-        if self.user_db.username_exists(username)
-            .map_err(|e| AuthError::DatabaseError(e.to_string()))? 
-        {
-            return Err(AuthError::UsernameTaken);
-        }
+pub fn register(
+    &self,
+    username: &str,
+    email: &str,
+    password: &str,
+) -> Result<(), AuthError> {
 
-        if !self.validate_email(email) {
-            return Err(AuthError::InvalidEmail);
-        }
+    let username = username.trim();
+    let email = email.trim();
+    let password = password.trim();
 
-        if !self.validate_password(password) {
-            return Err(AuthError::WeakPassword);
-        }
-
-        self.user_db
-            .register_user(username, email, password)
-            .map_err(|e| AuthError::DatabaseError(e.to_string()))?;
-
-        Ok(())
+    if self.user_db.username_exists(username)
+        .map_err(|e| AuthError::DatabaseError(e.to_string()))?
+    {
+        return Err(AuthError::UsernameTaken);
     }
+
+    if !self.validate_email(email) {
+        return Err(AuthError::InvalidEmail);
+    }
+
+    if !self.validate_password(password) {
+        return Err(AuthError::WeakPassword);
+    }
+
+    self.user_db
+        .register_user(username, email, password)
+        .map_err(|e| AuthError::DatabaseError(e.to_string()))?;
+
+    Ok(())
+}
+
 
     pub fn login(&self, username: &str, password: &str) -> Result<i32, AuthError> {
         match self.user_db.login(username, password) {
