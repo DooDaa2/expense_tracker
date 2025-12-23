@@ -2,12 +2,10 @@ import { LineEdit, Button } from "std-widgets.slint";
 
 export component ExtractPage {
 
-    // ===== STATE =====
     in-out property <bool> is_monthly: true;
     in-out property <string> month;
     in-out property <string> year;
 
-    // ===== EVENTS =====
     callback back_clicked();
     callback extract_clicked();
 
@@ -19,7 +17,6 @@ export component ExtractPage {
         VerticalLayout {
             spacing: 20px;
 
-            // ===== HEADER =====
             Rectangle {
                 height: 180px;
                 background: @linear-gradient(
@@ -59,7 +56,6 @@ export component ExtractPage {
                 }
             }
 
-            // ===== FORM CARD =====
             Rectangle {
                 border-radius: 20px;
                 background: white;
@@ -68,7 +64,6 @@ export component ExtractPage {
                     padding: 24px;
                     spacing: 18px;
 
-                    // ===== PERIOD LABEL =====
                     Text {
                         text: "PERIOD";
                         font-size: 12px;
@@ -76,12 +71,10 @@ export component ExtractPage {
                         color: #2f2f2f;
                     }
 
-                    // ===== PERIOD SELECT (RADIO STYLE) =====
                     VerticalLayout {
                         spacing: 12px;
                         padding-bottom: 400px;
 
-                        // ---- Monthly ----
                         Rectangle {
                             height: 44px;
                             border-radius: 8px;
@@ -113,7 +106,6 @@ export component ExtractPage {
                             }
                         }
 
-                        // ---- Yearly ----
                         Rectangle {
                             height: 44px;
                             border-radius: 8px;
@@ -146,7 +138,6 @@ export component ExtractPage {
                         }
                     }
 
-                    // ===== MONTH (ONLY IF MONTHLY) =====
                     if (root.is_monthly): VerticalLayout {
                         spacing: 6px;
                         
@@ -171,7 +162,6 @@ export component ExtractPage {
                         }
                     }
 
-                    // ===== YEAR (ONLY IF YEARLY) =====
                     if (!root.is_monthly): VerticalLayout {
                         spacing: 6px;
 
@@ -196,7 +186,6 @@ export component ExtractPage {
                         }
                     }
 
-                    // ===== EXTRACT BUTTON =====
                     Rectangle {
                         height: 52px;
                         border-radius: 40px;

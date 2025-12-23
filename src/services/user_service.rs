@@ -51,6 +51,12 @@ impl UserService {
     has_lowercase && has_uppercase && has_digit
     }
 
+    pub fn get_user(&self, user_id: i32) -> Result<Option<crate::db::models::User>, AuthError> {
+    self.user_db
+        .get_user(user_id)
+        .map_err(|e| AuthError::DatabaseError(e.to_string()))
+}
+
 
 pub fn register(
     &self,
@@ -86,10 +92,14 @@ pub fn register(
 
 
     pub fn login(&self, username: &str, password: &str) -> Result<i32, AuthError> {
-        match self.user_db.login(username, password) {
-            Ok(Some(user_id)) => Ok(user_id),
-            Ok(None) => Err(AuthError::InvalidCredentials),
-            Err(e) => Err(AuthError::DatabaseError(e.to_string())),
-        }
+    let username = username.trim();
+    let password = password.trim();
+
+    match self.user_db.login(username, password) {
+        Ok(Some(user_id)) => Ok(user_id),
+        Ok(None) => Err(AuthError::InvalidCredentials),
+        Err(e) => Err(AuthError::DatabaseError(e.to_string())),
     }
+}
+
 }

@@ -98,20 +98,12 @@ impl FinanceService {
         &self,
         user_id: i32,
         limit: i32,
-    ) -> Result<Vec<(i64, f64, String)>, FinanceError> {
+    ) -> Result<Vec<(i32, i64, f64, String)>, FinanceError> {
         self.finance_db
             .recent_transactions(user_id, limit)
             .map_err(|e| FinanceError::DatabaseError(e.to_string()))
     }
 
-    pub fn get_expenses_by_category(
-        &self,
-        user_id: i32,
-    ) -> Result<Vec<(String, f64)>, FinanceError> {
-        self.finance_db
-            .expenses_by_category(user_id)
-            .map_err(|e| FinanceError::DatabaseError(e.to_string()))
-    }
 
     pub fn get_finance_summary(&self, user_id: i32) -> Result<FinanceSummary, FinanceError> {
         let balance = self.get_balance(user_id)?;

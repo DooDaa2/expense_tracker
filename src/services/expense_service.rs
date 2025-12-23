@@ -109,6 +109,10 @@ impl ExpenseService {
             .add_expense(&expense)
             .map_err(|e| ExpenseError::DatabaseError(e.to_string()))?;
 
+        self.expense_db
+            .update_budget_after_expense(user_id, amount)
+            .map_err(|e| ExpenseError::DatabaseError(e.to_string()))?;
+
         Ok(())
     }
 
@@ -121,35 +125,6 @@ impl ExpenseService {
         Ok(expenses.into_iter().map(ExpenseDTO::from).collect())
     }
 
-    pub fn update_expense(
-        &self,
-        id: i32,
-        user_id: i32,
-        amount: f64,
-        category: Category,
-        store_name: String,
-        description: String,
-    ) -> Result<(), ExpenseError> {
-        if amount <= 0.0 {
-            return Err(ExpenseError::InvalidAmount);
-        }
-
-        let expense = Expense {
-            id: Some(id),
-            user_id,
-            amount,
-            category,
-            store_name,
-            description,
-            timestamp: Utc::now().timestamp(),
-        };
-
-        self.expense_db
-            .update_expense(&expense)
-            .map_err(|e| ExpenseError::DatabaseError(e.to_string()))?;
-
-        Ok(())
-    }
 
     pub fn get_monthly_report(
         &self,
@@ -169,6 +144,19 @@ impl ExpenseService {
         Ok(expenses.into_iter().map(ExpenseDTO::from).collect())
     }
 
+    pub fn get_yearly_report(
+        &self,
+        user_id: i32,
+        year: i32,
+    ) -> Result<Vec<ExpenseDTO>, ExpenseError> {
+        let expenses = self
+            .expense_db
+            .yearly_report(user_id, year)
+            .map_err(|e| ExpenseError::DatabaseError(e.to_string()))?;
+
+        Ok(expenses.into_iter().map(ExpenseDTO::from).collect())
+    }
+
     pub fn get_summary_by_category(
         &self,
         user_id: i32,
@@ -177,4 +165,11 @@ impl ExpenseService {
             .summary_by_category(user_id)
             .map_err(|e| ExpenseError::DatabaseError(e.to_string()))
     }
+
+    pub fn get_expense_by_id(&self, expense_id: i32) -> Result<Expense, ExpenseError> {
+    self.expense_db
+        .get_expense_by_id(expense_id)
+        .map_err(|e| ExpenseError::DatabaseError(e.to_string()))
+}
+    
 }

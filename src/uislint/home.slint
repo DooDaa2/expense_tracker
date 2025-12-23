@@ -1,22 +1,29 @@
 import { ScrollView } from "std-widgets.slint";
 
-//
-// =====================
-// TRANSACTION ITEM
-// =====================
+
+struct HomeTransaction {
+    id: int,
+    title: string,
+    date: string,
+    amount: string,
+    positive: bool,
+}
+
 component TransactionItem {
+    in property <int> expense_id;
+    callback clicked();
     in property <string> title;
     in property <string> date;
     in property <string> amount;
     in property <bool> positive;
 
     Rectangle {
-        height: 46px;        // 🔽 reduced height
+        height: 46px;        
         border-radius: 12px;
         background: #f0f6f5;
 
         HorizontalLayout {
-            padding: 8px;    // 🔽 reduced padding
+            padding: 8px;   
             alignment: space-between;
 
             VerticalLayout {
@@ -43,13 +50,13 @@ component TransactionItem {
                 color: root.positive ? #25A969 : #F95B51;
             }
         }
+
+        TouchArea {
+            clicked => { root.clicked(); }
+        }
     }
 }
 
-//
-// =====================
-// ACTION BUTTON
-// =====================
 component ActionButton {
     in property <string> text;
     callback clicked();
@@ -75,20 +82,20 @@ component ActionButton {
     }
 }
 
-//
-// =====================
-// HOME PAGE
-// =====================
 export component HomePage {
+    in-out property <bool> show_balance_menu: false;
 
-    in property <string> user_name: "Enjelin Morgeana";
-    in property <float> total_balance: 2548.00;
-    in property <float> left_budget: 1840.00;
-    in property <float> expenses: 284.00;
 
+    in property <[HomeTransaction]> transactions;
+    in property <string> user_name;
+    in property <float> total_balance;
+    in property <float> left_budget;
+    in property <float> expenses;
+
+
+    callback transaction_clicked(int);
     callback add_balance();
     callback send_balance();
-    callback request_balance();
 
     Rectangle {
         width: 414px;
@@ -98,9 +105,8 @@ export component HomePage {
         VerticalLayout {
             spacing: 0px;
 
-            // ===== HEADER =====
             Rectangle {
-                height: 140px;
+                height: 150px;
                 background: @linear-gradient(
                     180deg,
                     #438883 0%,
@@ -121,6 +127,7 @@ export component HomePage {
 
                     Text {
                         text: root.user_name;
+                        padding-bottom: 10px;
                         color: white;
                         font-size: 22px;
                         font-weight: 600;
@@ -128,12 +135,10 @@ export component HomePage {
                 }
             }
 
-            // ===== SCROLLABLE CONTENT =====
             ScrollView {
                 VerticalLayout {
                     spacing: 0px;
 
-                    // ===== BALANCE CARD =====
                     Rectangle {
                         padding-top: 8px;
                         padding-bottom: 30px;
@@ -147,6 +152,87 @@ export component HomePage {
                             height: 150px;
                             border-radius: 20px;
                             background: #2F7E79;
+
+                            Text {
+                                text: "...";
+                                font-size: 22px;
+                                color: white;
+                                width: 20px;
+
+                                x: parent.width - 36px;
+                                y: 5px;
+
+                                TouchArea {
+                                    clicked => {
+                                        root.show_balance_menu = !root.show_balance_menu;
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                visible: root.show_balance_menu;
+                                z: 100;
+
+                                width: 140px;
+                                height: 110px;
+
+                                x: parent.width - self.width - 16px;
+                                y: root.show_balance_menu ? 44px : 36px;
+
+                                opacity: root.show_balance_menu ? 1.0 : 0.0;
+
+                                animate opacity { duration: 150ms; easing: ease-out; }
+                                animate y { duration: 150ms; easing: ease-out; }
+
+                                Rectangle {
+                                    x: 0px;
+                                    y: 4px;
+                                    width: parent.width;
+                                    height: parent.height;
+                                    border-radius: 12px;
+                                    background: #00000020;  
+                                }
+
+                                Rectangle {
+                                    width: parent.width;
+                                    height: parent.height;
+                                    border-radius: 12px;
+                                    background: white;
+
+                                    VerticalLayout {
+                                        padding: 12px;
+                                        spacing: 10px;
+
+                                        Text {
+                                            text: "Add balance";
+                                            font-size: 14px;
+                                            color: black;
+                                            TouchArea {
+                                                clicked => {
+                                                    root.show_balance_menu = false;
+                                                    root.add_balance();
+                                                }
+                                            }
+                                        }
+
+                                        Text {
+                                            text: "Set budget";
+                                            font-size: 14px;
+                                            color: black;
+                                            TouchArea {
+                                                clicked => {
+                                                    root.show_balance_menu = false;
+                                                    root.send_balance();
+                                                }
+                                            }
+                                        }
+
+                            
+                                    }
+                                }
+                            }
+
+
 
                             VerticalLayout {
                                 padding: 16px;
@@ -206,13 +292,11 @@ export component HomePage {
                         }
                     }
 
-                    // ===== TRANSACTIONS HEADER =====
                     HorizontalLayout {
                         padding-left: 20px;
                         padding-right: 20px;
-                        height: 40px;
 
-                        padding-top: 20px;
+                        padding-top: 30px;
                         
                         alignment: space-between;
 
@@ -220,6 +304,7 @@ export component HomePage {
                             text: "Transactions History";
                             font-size: 16px;
                             font-weight: 50;
+                            height: 40px;
                             color: black;
                         }
 
@@ -230,46 +315,27 @@ export component HomePage {
                         }
                     }
 
-                    // ===== TRANSACTIONS LIST =====
                     VerticalLayout {
                         padding-top: 20px;
                         padding-left: 20px;
                         padding-right: 20px;
                         padding-bottom: 12px;
-                        spacing: 15px;   // 🔽 tighter spacing
+                        spacing: 15px;
 
-                        TransactionItem {
-                            title: "Upwork";
-                            height:40px;
-                            date: "Today";
-                            amount: "+ $850.00";
-                            positive: true;
-                        }
+                        for tx in root.transactions : TransactionItem {
+                            height: 40px;
+                            title: tx.title;
+                            date: tx.date;
+                            amount: tx.amount;
+                            positive: tx.positive;
+                            expense_id: tx.id;
 
-                        TransactionItem {
-                            height:40px;
-                            title: "Transfer";
-                            date: "Yesterday";
-                            amount: "- $85.00";
-                            positive: false;
-                        }
-
-                        TransactionItem {
-                            height:40px;
-                            title: "Paypal";
-                            date: "Jan 30, 2022";
-                            amount: "+ $1,406.00";
-                            positive: true;
-                        }
-
-                        TransactionItem {
-                            height:40px;
-                            title: "Youtube";
-                            date: "Jan 16, 2022";
-                            amount: "- $11.99";
-                            positive: false;
+                            clicked => {
+                                root.transaction_clicked(tx.id);
+                            }
                         }
                     }
+
                 }
             }
         }

@@ -1,4 +1,5 @@
 use crate::db::models::Category;
+use crate::db::models::Expense;
 use crate::db::operations::user_operations::UserDB;
 use crate::db::operations::expense_operations::ExpenseDB;
 use crate::db::operations::finance_operations::FinanceDB;
@@ -55,17 +56,6 @@ impl AppService {
         self.expense_service.list_expenses(user_id)
     }
 
-    pub fn update_expense(
-        &self,
-        id: i32,
-        user_id: i32,
-        amount: f64,
-        category: Category,
-        store_name: String,
-        description: String,
-    ) -> Result<(), ExpenseError> {
-        self.expense_service.update_expense(id, user_id, amount, category, store_name, description)
-    }
 
     pub fn get_monthly_report(
         &self,
@@ -75,6 +65,15 @@ impl AppService {
     ) -> Result<Vec<ExpenseDTO>, ExpenseError> {
         self.expense_service.get_monthly_report(user_id, month, year)
     }
+    
+    pub fn get_yearly_report(
+        &self,
+        user_id: i32,
+        year: i32,
+    ) -> Result<Vec<ExpenseDTO>, ExpenseError> {
+        self.expense_service.get_yearly_report(user_id, year)
+    }
+
 
     pub fn get_category_summary(&self, user_id: i32) -> Result<Vec<(String, f64)>, ExpenseError> {
         self.expense_service.get_summary_by_category(user_id)
@@ -113,18 +112,16 @@ impl AppService {
         &self,
         user_id: i32,
         limit: i32,
-    ) -> Result<Vec<(i64, f64, String)>, FinanceError> {
+    ) -> Result<Vec<(i32, i64, f64, String)>, FinanceError> {
         self.finance_service.get_recent_transactions(user_id, limit)
-    }
-
-    pub fn get_expenses_by_category(
-        &self,
-        user_id: i32,
-    ) -> Result<Vec<(String, f64)>, FinanceError> {
-        self.finance_service.get_expenses_by_category(user_id)
     }
 
     pub fn get_finance_summary(&self, user_id: i32) -> Result<FinanceSummary, FinanceError> {
         self.finance_service.get_finance_summary(user_id)
     }
+
+    pub fn get_expense_by_id(&self, expense_id: i32) -> Result<Expense, ExpenseError> {
+    self.expense_service.get_expense_by_id(expense_id)
+}
+
 }

@@ -1,7 +1,4 @@
-//
-// =====================
-// PROFILE ITEM ROW
-// =====================
+
 component ProfileItem {
     in property <string> text;
     callback clicked();
@@ -34,10 +31,7 @@ component ProfileItem {
     }
 }
 
-//
-// =====================
-// PROFILE PAGE
-// =====================
+
 export component ProfilePage {
 
     in property <string> name: "Enjelin Morgeana";
@@ -59,7 +53,6 @@ export component ProfilePage {
         VerticalLayout {
             spacing: 16px;
 
-            // ===== HEADER =====
             Rectangle {
                 height: 240px;
                 background: @linear-gradient(
@@ -98,7 +91,6 @@ export component ProfilePage {
                 }
             }
 
-            // ===== AVATAR =====
             Rectangle {
                 height: 120px;
                 background: transparent;
@@ -120,7 +112,6 @@ export component ProfilePage {
                 }
             }
 
-            // ===== NAME =====
             Text {
                 text: root.name;
                 font-size: 20px;
@@ -136,7 +127,6 @@ export component ProfilePage {
                 horizontal-alignment: center;
             }
 
-            // ===== OPTIONS LIST =====
             VerticalLayout {
                 padding: 24px;
                 spacing: 12px;

@@ -1,0 +1,112 @@
+import { Button, LineEdit } from "std-widgets.slint";
+
+export component SetBudgetPage {
+    in property <float> current_budget;
+
+    in-out property <string> new_budget;
+    in-out property <string> error;
+    in-out property <float> left_budget;
+
+    callback save_clicked();
+    callback back_clicked();
+
+    Rectangle {
+        width: 414px;
+        height: 896px;
+        background: white;
+
+        VerticalLayout {
+            padding: 24px;
+            padding-top: 90px;
+
+            Text {
+                text: "Set Budget";
+                height: 80px;
+                font-size: 24px;
+                font-weight: 600;
+                color: #438883;
+            }
+
+            Text {
+                text: "Current budget: " ;
+                font-size: 17px;
+                font-weight: 700;
+                height: 30px;
+                color: #666;
+            }
+            Text{
+                text: "$ " + root.current_budget;
+                font-size: 17px;
+                height: 60px;
+                color: #666;
+            }
+
+            Text {
+                text: "Left to spend:";
+                height: 30px;
+                font-size: 17px;
+                font-weight: 700;
+                color: #666;
+            }
+            Text{
+                text: "$ " + root.left_budget;
+                height: 60px;
+                font-size: 17px;
+                color: #666;
+            }
+            Text{
+                text: "Enter new budget:";
+                font-size: 17px;
+                font-weight: 700;
+                height: 35px;
+                color: #666;
+            }
+
+
+            Rectangle {
+                height: 42px;
+                border-radius: 6px;
+                background: #e0e0e0;
+
+                LineEdit {
+                    width: parent.width;
+                    height: parent.height;
+                    text <=> root.new_budget;
+                    placeholder-text: "New budget";
+                }
+            }
+
+
+            if root.error != "" : Text {
+                text: root.error;
+                color: #F95B51;
+                font-size: 12px;
+            }
+
+            Text{
+                height: 350px;
+            }
+
+            Rectangle {
+                height: 52px;
+                border-radius: 40px;
+                background: #438883;
+
+                Text {
+                    text: "Save";
+                    color: white;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                    font-size: 16px;
+                    font-weight: 600;
+                }
+
+                TouchArea {
+                    clicked => root.save_clicked();
+                }
+            }
+
+            
+        }
+    }
+}

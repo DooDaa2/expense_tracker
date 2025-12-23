@@ -4,8 +4,9 @@ export component LoginPage {
 
 in-out property <string> username;
 in-out property <string> password;
+in-out property <string> error_message;
 
-    in-out property <bool> remember_me;
+in-out property <bool> remember_me;
 
 callback login_clicked(string, string);
 callback signup_clicked();
@@ -22,7 +23,6 @@ callback signup_clicked();
             spacing: 24px;
             alignment: start;
 
-            // ===== Title =====
             Text {
                 text: "Log In";
                 font-size: 32px;
@@ -30,7 +30,6 @@ callback signup_clicked();
                 color: #438883;
             }
 
-            // ===== Username =====
             Text {
                 text: "Username";
                 font-size: 12px;
@@ -40,17 +39,17 @@ callback signup_clicked();
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.username;
+                    text <=> root.username;
                     placeholder-text: "ahmed12";
+                    
                 }
             }
 
-            // ===== Password =====
             Text {
                 text: "Password";
                 font-size: 12px;
@@ -60,17 +59,23 @@ callback signup_clicked();
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.password;
+                    text <=> root.password;
                     placeholder-text: "********";
                 }
             }
 
-            // ===== Remember Me =====
+                if (root.error_message != "") : Text {
+                    text: root.error_message;
+                    color: #F95B51;
+                    font-size: 13px;
+                }
+
+
             HorizontalLayout {
                 spacing: 8px;
 
@@ -85,7 +90,6 @@ callback signup_clicked();
                 }
             }
 
-            // ===== Login Button =====
             Rectangle {
                 height: 52px;
                 border-radius: 40px;
@@ -101,11 +105,14 @@ callback signup_clicked();
                     height: parent.height;
                     text: "Log In";
 
-                    clicked => root.login_clicked(root.username, root.password);
+                    clicked => {
+                        root.error_message = "";
+                        root.login_clicked(root.username, root.password);
+                    }
+
                 }
             }
 
-            // ===== Footer =====
             HorizontalLayout {
                 spacing: 6px;
 

@@ -1,31 +1,29 @@
 import { Button } from "std-widgets.slint";
-
+import { AddBalancePage } from "add_balance.slint";
+import { SetBudgetPage } from "set_budget.slint";
 import { LoginPage } from "login.slint";
 import { SignupPage } from "signup.slint";
 import { HomePage } from "home.slint";
 import { AddExpensePage } from "add_expense.slint";
-import { ExtractPage } from "extract.slint";
+import { ExtractPage, ExtractPage } from "extract.slint";
 import { StatisticsPage } from "statistics.slint";
 import { ProfilePage } from "profile.slint";
+import { TransactionDetailsPage } from "transaction_details.slint";
 
-//
-// =====================
-// PAGE ENUM
-// =====================
-enum Page {
+export enum Page {
     Login,
     Signup,
     Home,
     AddExpense,
+    AddBalance,
+    SetBudget,
     Extract,
     Statistics,
-    Profile
+    Profile,
+    TransactionDetails
 }
 
-//
-// =====================
-// NAV BUTTON
-// =====================
+
 component NavButton {
     in property <string> text;
     in property <bool> active;
@@ -51,10 +49,16 @@ component NavButton {
     }
 }
 
-//
-// =====================
-// APP ROOT
-// =====================
+export struct HomeTransaction {
+    id: int,
+    title: string,
+    date: string,
+    amount: string,
+    positive: bool,
+}
+
+
+
 export component AppWindow inherits Window {
 
     width: 414px;
@@ -62,27 +66,51 @@ export component AppWindow inherits Window {
 
     in-out property <Page> current_page: Page.Login;
 
-// ===== App State =====
-in-out property <string> category;
+in-out property <[string]> available_categories;
+in-out property <int> selected_category_index;
+in-out property <string> login_error;
+in-out property <string> signup_error;
+in-out property <string> user_name;
+
+
 in-out property <string> name;
 in-out property <string> amount;
 in-out property <string> description;
 
+in-out property <[HomeTransaction]> home_transactions;
+
 in-out property <float> total_balance;
 in-out property <float> left_budget;
 in-out property <float> expenses;
-in-out property <string> user_name;
 
 in-out property <string> signup_username;
 in-out property <string> signup_email;
 in-out property <string> signup_password;
+in-out property <string> signup_confirm_password;
 
-    // ===== Callbacks =====
+in-out property <string> add_balance_error;
+in-out property <string> set_budget_error;
+in-out property <float> budget;
+
+in-out property <string> add_expense_error;
+
+
+in-out property <string> details_category;
+in-out property <string> details_amount;
+in-out property <string> details_date;
+in-out property <string> details_store;
+in-out property <string> details_description;
+
+
+
     callback login_clicked(string, string);
     callback signup_clicked();
     callback signup_page_signup_clicked();
     callback signup_page_login_clicked();
+    callback add_expense_clicked();
     callback add_expense_save_clicked();
+    callback add_balance_save_clicked();
+    callback set_budget_save_clicked();
     callback extract_clicked();
     callback invite_clicked();
     callback account_info_clicked();
@@ -90,16 +118,14 @@ in-out property <string> signup_password;
     callback extract_summary_clicked();
     callback security_clicked();
     callback data_privacy_clicked();
+    callback transaction_clicked(int);
+
 
     Rectangle {
         background: white;
 
         VerticalLayout {
             spacing: 0px;
-
-            // =====================
-            // MAIN CONTENT
-            // =====================
             Rectangle {
                 height:
                     (root.current_page == Page.Login
@@ -109,9 +135,9 @@ in-out property <string> signup_password;
 
                 background: white;
 
-                // ===== LOGIN =====
                 LoginPage {
                     visible: root.current_page == Page.Login;
+                    error_message <=> root.login_error;
 
                     login_clicked(username, password) => {
                         root.login_clicked(username, password);
@@ -125,48 +151,112 @@ SignupPage {
     username <=> root.signup_username;
     email <=> root.signup_email;
     password <=> root.signup_password;
+    confirm_password <=> root.signup_confirm_password;
+
+    error_message <=> root.signup_error;
 
     signup_clicked => { root.signup_page_signup_clicked(); }
     login_clicked => { root.signup_page_login_clicked(); }
 }
 
 
+
 HomePage {
     visible: root.current_page == Page.Home;
+
+    transactions: root.home_transactions;
 
     total_balance: root.total_balance;
     left_budget: root.left_budget;
     expenses: root.expenses;
     user_name: root.user_name;
+
+    add_balance => {
+        root.current_page = Page.AddBalance;
+    }
+
+    send_balance => {
+        root.current_page = Page.SetBudget;
+    }
+
+    transaction_clicked(expense_id) => {
+        root.transaction_clicked(expense_id);
+}
 }
 
-                // ===== ADD EXPENSE =====
+
 AddExpensePage {
     visible: root.current_page == Page.AddExpense;
 
-    category <=> root.category;
+    available_categories: root.available_categories;
+    selected_category_index <=> root.selected_category_index;
+
     name <=> root.name;
     amount <=> root.amount;
     description <=> root.description;
+
+    error <=> root.add_expense_error;
 
     back_clicked => { root.current_page = Page.Home; }
     save_clicked => { root.add_expense_save_clicked(); }
 }
 
+AddBalancePage {
+    visible: root.current_page == Page.AddBalance;
 
-                // ===== EXTRACT =====
+    amount <=> root.amount;
+    error <=> root.add_balance_error;
+    current_balance: root.total_balance;
+
+    save_clicked => {
+        root.add_balance_save_clicked();
+    }
+
+    back_clicked => {
+        root.current_page = Page.Home;
+    }
+}
+
+SetBudgetPage {
+    visible: root.current_page == Page.SetBudget;
+
+    current_budget: root.budget;
+    left_budget: root.left_budget;
+    new_budget <=> root.amount;
+    error <=> root.set_budget_error;
+
+    save_clicked => {
+        root.set_budget_save_clicked();
+    }
+
+    back_clicked => {
+        root.current_page = Page.Home;
+    }
+}
+
+TransactionDetailsPage {
+    visible: root.current_page == Page.TransactionDetails;
+
+    category: root.details_category;
+    amount: root.details_amount;
+    date: root.details_date;
+    store: root.details_store;
+    description: root.details_description;
+
+    back_clicked => { root.current_page = Page.Home; }
+}
+
+
                 ExtractPage {
                     visible: root.current_page == Page.Extract;
 
                     extract_clicked => { root.extract_clicked(); }
                 }
 
-                // ===== STATISTICS =====
                 StatisticsPage {
                     visible: root.current_page == Page.Statistics;
                 }
 
-                // ===== PROFILE =====
                 ProfilePage {
                     visible: root.current_page == Page.Profile;
 
@@ -179,9 +269,7 @@ AddExpensePage {
                 }
             }
 
-            // =====================
-            // BOTTOM NAV
-            // =====================
+      
             Rectangle {
                 visible:
                     root.current_page != Page.Login
@@ -224,8 +312,9 @@ AddExpensePage {
                             }
 
                             TouchArea {
-                                clicked => { root.current_page = Page.AddExpense; }
+                                clicked => { root.add_expense_clicked(); }
                             }
+
                         }
 
                         NavButton {

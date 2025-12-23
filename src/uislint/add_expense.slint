@@ -1,11 +1,14 @@
-import { LineEdit, Button } from "std-widgets.slint";
+import { LineEdit, Button, ComboBox } from "std-widgets.slint";
 
 export component AddExpensePage {
 
-    in-out property <string> category;
+    in property <[string]> available_categories;
+    in-out property <int> selected_category_index: 0;
+
     in-out property <string> name;
     in-out property <string> amount;
     in-out property <string> description;
+    in-out property <string> error;
 
     callback back_clicked();
     callback save_clicked();
@@ -18,7 +21,6 @@ export component AddExpensePage {
         VerticalLayout {
             spacing: 20px;
 
-            // ===== HEADER =====
             Rectangle {
                 height: 200px;
                 background: @linear-gradient(
@@ -29,7 +31,6 @@ export component AddExpensePage {
 
                 VerticalLayout {
                     padding: 24px;
-                    spacing: 12px;
 
                     HorizontalLayout {
                         alignment: space-between;
@@ -50,7 +51,6 @@ export component AddExpensePage {
                             color: white;
                             font-size: 18px;
                             font-weight: 600;
-                            
                         }
 
                         Rectangle { width: 24px; }
@@ -58,23 +58,20 @@ export component AddExpensePage {
                 }
             }
 
-            // ===== FORM CARD =====
             Rectangle {
-                height: 700px;
                 border-radius: 20px;
                 background: white;
 
                 VerticalLayout {
                     padding: 24px;
-                    spacing: 18px;
+                    spacing: 16px;
 
-                    // CATEGORY
                     Text {
                         text: "CATEGORY";
                         font-size: 12px;
                         font-weight: 600;
-                        color: #2f2f2f; 
-                        height:20px;
+                        height: 30px;
+                        color: #2f2f2f;
                     }
 
                     Rectangle {
@@ -82,22 +79,22 @@ export component AddExpensePage {
                         border-radius: 8px;
                         background: #e0e0e0;
 
-                        LineEdit {
+                        ComboBox {
                             width: parent.width;
                             height: parent.height;
-                            text: root.category;
-                            placeholder-text: "Entertainment";
+
+                            model <=> root.available_categories;
+                            current-index <=> root.selected_category_index;
                         }
+
                     }
 
-                    // NAME
                     Text {
                         text: "NAME";
+                        height: 30px;
                         font-size: 12px;
                         font-weight: 600;
                         color: #2f2f2f;
-                        height:20px;
-
                     }
 
                     Rectangle {
@@ -108,19 +105,17 @@ export component AddExpensePage {
                         LineEdit {
                             width: parent.width;
                             height: parent.height;
-                            text: root.name;
+                            text <=> root.name;
                             placeholder-text: "Netflix";
                         }
                     }
 
-                    // AMOUNT
                     Text {
                         text: "AMOUNT";
                         font-size: 12px;
+                        height: 30px;
                         font-weight: 600;
                         color: #2f2f2f;
-                      height:20px;
-
                     }
 
                     Rectangle {
@@ -131,35 +126,44 @@ export component AddExpensePage {
                         LineEdit {
                             width: parent.width;
                             height: parent.height;
-                            text: root.amount;
-                            placeholder-text: "$ 48.00";
+                            text <=> root.amount;
+                            placeholder-text: "48.00";
                         }
                     }
 
-                    // DESCRIPTION
                     Text {
                         text: "DESCRIPTION";
+                        height: 30px;
                         font-size: 12px;
                         font-weight: 600;
                         color: #2f2f2f;
-                       height:20px;
-
                     }
 
                     Rectangle {
-                        height: 60px;
+                        height: 80px;
                         border-radius: 8px;
                         background: #e0e0e0;
 
                         LineEdit {
                             width: parent.width;
                             height: parent.height;
-                            text: root.description;
+                            text <=> root.description;
                             placeholder-text: "Optional";
+                            
                         }
                     }
 
-                    // SAVE BUTTON
+                    Text {
+                        height: 40px;
+                    }
+
+                    
+                        if root.error != "" : Text {
+                            text: root.error;
+                            color: #F95B51;
+                            font-size: 12px;
+                        }
+
                     Rectangle {
                         height: 52px;
                         border-radius: 40px;
@@ -169,6 +173,8 @@ export component AddExpensePage {
                             #69AEA9 0%,
                             #3F8782 100%
                         );
+
+
 
                         Button {
                             width: parent.width;

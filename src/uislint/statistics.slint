@@ -1,9 +1,6 @@
 import { Button } from "std-widgets.slint";
 
-//
-// =====================
-// PERIOD BUTTON
-// =====================
+
 component PeriodButton {
     in property <string> text;
     in property <bool> selected;
@@ -31,10 +28,7 @@ component PeriodButton {
     }
 }
 
-//
-// =====================
-// TOGGLE BUTTON
-// =====================
+
 component ToggleButton {
     in property <string> text;
     in property <bool> active;
@@ -62,10 +56,7 @@ component ToggleButton {
     }
 }
 
-//
-// =====================
-// STAT ITEM
-// =====================
+
 component StatItem {
     in property <string> title;
     in property <string> amount;
@@ -94,14 +85,10 @@ component StatItem {
     }
 }
 
-//
-// =====================
-// STATISTICS PAGE
-// =====================
+
 export component StatisticsPage {
 
-    // ---- STATE ----
-    in-out property <int> selected_period: 0; // 0=Day,1=Week,2=Month,3=Year
+    in-out property <int> selected_period: 0; 
     in-out property <bool> show_expense: true;
 
     callback back_clicked();
@@ -114,7 +101,6 @@ export component StatisticsPage {
         VerticalLayout {
             spacing: 20px;
 
-            // ===== HEADER =====
             Rectangle {
                 height: 160px;
                 background: @linear-gradient(
@@ -157,7 +143,6 @@ export component StatisticsPage {
                 }
             }
 
-            // ===== PERIOD SELECT =====
             HorizontalLayout {
                 height: 45px;
                 padding: 20px;
@@ -180,7 +165,6 @@ export component StatisticsPage {
                 }
             }
 
-            // ===== CHART PLACEHOLDER =====
             Rectangle {
                 height: 200px;
                 border-radius: 16px;
@@ -194,7 +178,6 @@ export component StatisticsPage {
                 }
             }
 
-            // ===== TOP SPENDING =====
             VerticalLayout {
                 padding: 20px;
                 spacing: 10px;

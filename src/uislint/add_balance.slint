@@ -1,0 +1,102 @@
+import { Button, LineEdit } from "std-widgets.slint";
+
+export component AddBalancePage {
+
+    in property <float> current_balance;
+
+
+    in-out property <string> amount;
+    in-out property <string> error;
+    
+
+    callback save_clicked();
+    callback back_clicked();
+
+   Rectangle {
+    width: 414px;
+    height: 896px;
+    background: white;
+
+    VerticalLayout {
+        padding: 24px;
+        padding-top: 100px;
+        
+
+        Text {
+            text: "Add Balance";
+            height: 80px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #438883;
+        }
+
+        Text {
+            text: "Current balance:";
+            font-size: 17px;
+            font-weight: 700;
+            height: 30px;
+            color: #666;
+        }
+        Text {
+            text: "$ " + root.current_balance;
+            font-size: 17px;
+            height: 60px;
+            color: #666;
+        }
+
+        Text {
+            text: "Enter amount to add: ";
+            color: #666;
+            font-size: 17px;
+            font-weight: 700;
+            height: 30px;
+        }    
+        Rectangle {
+            
+            height: 50px;
+            border-radius: 6px;
+            background: #e0e0e0;
+
+            LineEdit {
+                width: parent.width;
+                height: parent.height;
+                text <=> root.amount;
+                placeholder-text: "Enter amount to add";
+            }
+        }
+
+        if root.error != "" : Text {
+            text: root.error;
+            color: #F95B51;
+            font-size: 12px;
+        }
+
+        Text{
+            height: 350px;
+        }
+
+        Rectangle {
+            height: 52px;
+            border-radius: 40px;
+            background: #438883;
+
+            Text {
+                text: "Save";
+                color: white;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 16px;
+                font-weight: 600;
+            }
+
+            TouchArea {
+                clicked => root.save_clicked();
+            }
+        }
+
+        
+
+        }
+    }
+}
+

@@ -85,9 +85,9 @@ impl FinanceDB {
     }
 
 
-    pub fn recent_transactions(&self, user_id: i32, limit: i32) -> Result<Vec<(i64, f64, String)>> {
+    pub fn recent_transactions(&self, user_id: i32, limit: i32) -> Result<Vec<(i32, i64, f64, String)>> {
         let mut stmt = self.conn.prepare(
-            "SELECT timestamp, amount, category
+            "SELECT id, timestamp, amount, category
              FROM expenses
              WHERE user_id = ?1
              ORDER BY timestamp DESC
@@ -95,24 +95,11 @@ impl FinanceDB {
         )?;
 
         let rows = stmt.query_map(params![user_id, limit], |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
         })?;
 
         Ok(rows.filter_map(Result::ok).collect())
     }
 
-    pub fn expenses_by_category(&self, user_id: i32) -> Result<Vec<(String, f64)>> {
-        let mut stmt = self.conn.prepare(
-            "SELECT category, SUM(amount) 
-             FROM expenses WHERE user_id = ?1 
-             GROUP BY category",
-        )?;
-        
-        let rows = stmt.query_map(params![user_id], |row| {
-            Ok((row.get(0)?, row.get(1)?))
-        })?;
-
-        Ok(rows.filter_map(|x| x.ok()).collect())
-    }
 
 }
