@@ -2,13 +2,20 @@ import { Button, LineEdit } from "std-widgets.slint";
 
 export component SetBudgetPage {
     in property <float> current_budget;
+    in property <float> budget_percentage_used;
 
     in-out property <string> new_budget;
     in-out property <string> error;
     in-out property <float> left_budget;
 
+    in-out property <string> current_budget_text;
+    in-out property <string> left_budget_text;
+    
+    in-out property <float> parsed_budget;
+
     callback save_clicked();
     callback back_clicked();
+    callback budget_changed(string);
 
     Rectangle {
         width: 414px;
@@ -35,7 +42,7 @@ export component SetBudgetPage {
                 color: #666;
             }
             Text{
-                text: "$ " + root.current_budget;
+                text:  root.current_budget_text;
                 font-size: 17px;
                 height: 60px;
                 color: #666;
@@ -49,10 +56,49 @@ export component SetBudgetPage {
                 color: #666;
             }
             Text{
-                text: "$ " + root.left_budget;
+                text: root.left_budget_text;
                 height: 60px;
                 font-size: 17px;
                 color: #666;
+            }
+            Text {
+                text: "Budget used:";
+                font-size: 17px;
+                font-weight: 700;
+                height: 30px;
+                color: #666;
+            }
+
+            Text {
+                text: root.budget_percentage_used + "%";
+                font-size: 16px;
+                height: 30px;
+                color: root.budget_percentage_used < 50
+                    ? #25A969
+                    : root.budget_percentage_used < 80
+                        ? #F4A261
+                        : #F95B51;
+            }
+            Rectangle {
+                height: 10px;
+                width: 370px;
+                border-radius: 6px;
+                background: #e0e0e0;
+
+                Rectangle {
+                    x: 0;
+                    height: parent.height;
+                    width: parent.width * (root.budget_percentage_used / 100);
+                    border-radius: 6px;
+                    background: root.budget_percentage_used < 50
+                        ? #25A969
+                        : root.budget_percentage_used < 80
+                            ? #F4A261
+                            : #F95B51;
+                }
+            }
+            Text {
+                height: 30px;
             }
             Text{
                 text: "Enter new budget:";
@@ -69,28 +115,41 @@ export component SetBudgetPage {
                 background: #e0e0e0;
 
                 LineEdit {
-                    width: parent.width;
-                    height: parent.height;
-                    text <=> root.new_budget;
-                    placeholder-text: "New budget";
+                width: parent.width;
+                height: parent.height;
+                text <=> root.new_budget;
+                placeholder-text: "New budget";
+
+                edited(text) => {
+                    root.budget_changed(text);
                 }
+            }
+
             }
 
 
             if root.error != "" : Text {
                 text: root.error;
                 color: #F95B51;
+                height: 20px;
                 font-size: 12px;
             }
 
+            if root.parsed_budget > 0 : Text {
+                text: "New budget will be: $ " + root.parsed_budget;
+                font-size: 14px;
+                color: #438883;
+            }
+
             Text{
-                height: 350px;
+                height: 150px;
             }
 
             Rectangle {
                 height: 52px;
                 border-radius: 40px;
                 background: #438883;
+                opacity: root.parsed_budget > 0 ? 1.0 : 0.5;
 
                 Text {
                     text: "Save";
@@ -102,6 +161,7 @@ export component SetBudgetPage {
                 }
 
                 TouchArea {
+                    enabled: root.parsed_budget > 0;
                     clicked => root.save_clicked();
                 }
             }

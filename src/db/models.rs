@@ -10,6 +10,7 @@ pub enum Category {
     Bills,
     Health,
     Other,
+    Income,
 }
 
 impl fmt::Display for Category {
@@ -22,6 +23,7 @@ impl fmt::Display for Category {
             Category::Bills => "Bills",
             Category::Health => "Health",
             Category::Other => "Other",
+            Category::Income => "Income",
         };
         write!(f, "{}", s)
     }
@@ -49,8 +51,8 @@ pub struct Expense {
     pub user_id: i32,
     pub amount: f64,
     pub category: Category,
-    pub store_name: String,
-    pub description: String,
+    pub store_name: Option<String>,
+    pub description: Option<String>,
     pub timestamp: i64,
 }
 

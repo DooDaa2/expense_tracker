@@ -161,11 +161,11 @@ pub fn get_expense_by_id(&self, id: i32) -> Result<Expense> {
             user_id: row.get(1)?,
             amount: row.get(2)?,
             category: Category::from_str(&row.get::<_, String>(3)?).unwrap(),
-            store_name: row.get(4)?,
-            description: row.get(5)?,
+            store_name: row.get::<_, Option<String>>(4)?,
+            description: row.get::<_, Option<String>>(5)?,
             timestamp: row.get(6)?,
         }),
     )
 }
-    
+
 }

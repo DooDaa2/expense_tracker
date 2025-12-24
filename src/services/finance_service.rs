@@ -4,7 +4,6 @@ use std::sync::Arc;
 #[derive(Debug, Clone)]
 pub enum FinanceError {
     InvalidAmount,
-    InsufficientBalance,
     DatabaseError(String),
 }
 
@@ -12,7 +11,6 @@ impl std::fmt::Display for FinanceError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             FinanceError::InvalidAmount => write!(f, "Invalid amount"),
-            FinanceError::InsufficientBalance => write!(f, "Insufficient balance"),
             FinanceError::DatabaseError(msg) => write!(f, "Database error: {}", msg),
         }
     }
@@ -45,14 +43,25 @@ impl FinanceService {
     }
 
     pub fn add_money(&self, user_id: i32, amount: f64) -> Result<(), FinanceError> {
-        if amount <= 0.0 {
-            return Err(FinanceError::InvalidAmount);
-        }
-
-        self.finance_db
-            .add_money(user_id, amount)
-            .map_err(|e| FinanceError::DatabaseError(e.to_string()))
+    if amount <= 0.0 {
+        return Err(FinanceError::InvalidAmount);
     }
+
+    self.finance_db
+        .add_money(user_id, amount)
+        .map_err(|e| FinanceError::DatabaseError(e.to_string()))?;
+
+    self.finance_db
+        .insert_income_transaction(
+            user_id,
+            amount,
+            "Income", 
+        )
+        .map_err(|e| FinanceError::DatabaseError(e.to_string()))?;
+
+    Ok(())
+}
+
 
     pub fn get_balance(&self, user_id: i32) -> Result<f64, FinanceError> {
         self.finance_db

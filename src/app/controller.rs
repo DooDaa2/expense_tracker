@@ -130,14 +130,15 @@ ui.on_add_balance_save_clicked({
             };
 
             let amount_str = ui.get_amount();
-            let amount: f64 = amount_str.parse().unwrap_or(0.0);
+            let parsed: f64 = amount_str.parse().unwrap_or(0.0);
+            ui.set_parsed_amount(parsed as f32);
 
-            if amount <= 0.0 {
+            if parsed <= 0.0 {
                 ui.set_add_balance_error("Amount must be greater than 0".into());
                 return;
             }
 
-            if let Err(e) = app_service.add_money(user_id, amount) {
+            if let Err(e) = app_service.add_money(user_id, parsed) {
                 ui.set_add_balance_error(e.to_string().into());
                 return;
             }
@@ -196,11 +197,7 @@ ui.on_add_expense_clicked({
                 None => return,
             };
 
-            let amount: f64 = ui.get_amount().parse().unwrap_or(0.0);
-            if amount <= 0.0 {
-                ui.set_add_expense_error("Amount must be greater than 0".into());
-                return;
-            }
+            
 
             let index = ui.get_selected_category_index() as usize;
             let categories = ui.get_available_categories();
@@ -227,6 +224,12 @@ ui.on_add_expense_clicked({
                 return;
             }
 
+            let amount: f64 = ui.get_expense_amount().parse().unwrap_or(0.0);
+            if amount <= 0.0 {
+                ui.set_add_expense_error("Amount must be greater than 0".into());
+                return;
+            }
+
             let description = ui.get_description().to_string();
 
             match app_service.add_expense(
@@ -238,7 +241,7 @@ ui.on_add_expense_clicked({
             ) {
                 Ok(_) => {
                     ui.set_name("".into());
-                    ui.set_amount("".into());
+                    ui.set_expense_amount("".into());
                     ui.set_description("".into());
                     ui.set_add_expense_error("".into());
 
@@ -253,6 +256,17 @@ ui.on_add_expense_clicked({
     }
 });
 
+ui.on_budget_changed({
+    let ui = ui.as_weak();
+    move |text: slint::SharedString| {
+        if let Some(ui) = ui.upgrade() {
+            let parsed = text.parse::<f64>().unwrap_or(0.0);
+            ui.set_parsed_budget(parsed as f32);
+        }
+    }
+});
+
+
 ui.on_set_budget_save_clicked({
     let ui = ui.as_weak();
     let app_service = app_service.clone();
@@ -265,7 +279,7 @@ ui.on_set_budget_save_clicked({
                 None => return,
             };
 
-            let budget_str = ui.get_amount();
+            let budget_str = ui.get_new_budget();
             let budget: f64 = budget_str.parse().unwrap_or(-1.0);
 
             if budget < 0.0 {
@@ -278,7 +292,7 @@ ui.on_set_budget_save_clicked({
                 return;
             }
 
-            ui.set_amount("".into());
+            ui.set_new_budget("".into());
             ui.set_set_budget_error("".into());
 
             load_home_data(&ui, &app_service, user_id);
@@ -303,9 +317,14 @@ ui.on_transaction_clicked({
                     .to_string();
 
                 ui.set_details_date(date.into());
+                ui.set_details_store(
+                    expense.store_name.unwrap_or("—".to_string()).into()
+                );
 
-                ui.set_details_store(expense.store_name.into());
-                ui.set_details_description(expense.description.into());
+                ui.set_details_description(
+                    expense.description.unwrap_or("No description".to_string()).into()
+                );
+
 
                 ui.set_current_page(Page::TransactionDetails);
             }
@@ -313,9 +332,48 @@ ui.on_transaction_clicked({
     }
 });
 
+ui.on_amount_changed({
+    let ui = ui.as_weak();
+    move |text: slint::SharedString| {
+        if let Some(ui) = ui.upgrade() {
+            let parsed = text.parse::<f32>().unwrap_or(0.0);
+            ui.set_parsed_amount(parsed);
+        }
+    }
+});
+
+ui.on_expense_amount_changed({
+    let ui = ui.as_weak();
+    move |text: slint::SharedString| {
+        if let Some(ui) = ui.upgrade() {
+            let parsed = text.parse::<f64>().unwrap_or(0.0);
+            ui.set_expense_parsed_amount(parsed as f32);
+        }
+    }
+});
 
 
 }
+
+fn format_currency(value: f64) -> String {
+    let mut s = format!("{:.2}", value.abs());
+    let mut chars = s.chars().collect::<Vec<_>>();
+
+    let dot = chars.len() - 3;
+    let mut i = dot as isize - 3;
+
+    while i > 0 {
+        chars.insert(i as usize, ',');
+        i -= 3;
+    }
+
+    if value < 0.0 {
+        format!("-{}", chars.into_iter().collect::<String>())
+    } else {
+        chars.into_iter().collect()
+    }
+}
+
 
 fn load_home_data(
     ui: &AppWindow,
@@ -327,6 +385,14 @@ fn load_home_data(
         ui.set_budget(summary.budget as f32);  
         ui.set_left_budget(summary.budget_left as f32);
         ui.set_expenses(summary.total_expenses as f32);
+        ui.set_budget_percentage_used(summary.budget_percentage_used as f32);
+
+        ui.set_total_balance_text(format!("$ {}", format_currency(summary.balance)).into());
+        ui.set_left_budget_text(format!("$ {}", format_currency(summary.budget_left)).into());
+        ui.set_expenses_text(format!("$ {}", format_currency(summary.total_expenses)).into());
+        ui.set_budget_text( format!("$ {}", format_currency(summary.budget)).into());
+
+
     }
 
     if let Ok(data) = app_service.get_recent_transactions(user_id, 10) {
@@ -350,12 +416,19 @@ fn map_home_transactions(
                 .format("%d %b")
                 .to_string();
 
+            let is_income = category == "Income";
+
             HomeTransaction {
                 id,
-                title: category.into(),
+                title: category.clone().into(),
                 date: date.into(),
-                amount: format!("-${:.2}", amount).into(),
-                positive: false,
+                amount: format!(
+                    "{}${}",
+                    if is_income { "+" } else { "-" },
+                    format_currency(amount)
+                ).into(),
+
+                positive: is_income, 
             }
         })
         .collect()

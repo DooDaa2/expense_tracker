@@ -1,8 +1,7 @@
-use crate::db::{models::Category, operations::expense_operations::ExpenseDB};
+use crate::db::{models::Category, operations::expense_operations::ExpenseDB, operations::finance_operations::FinanceDB};
 use crate::db::models::Expense;
 use chrono::{DateTime, Local, Utc};
 
-use std::str::FromStr;
 use std::sync::Arc;
 
 #[derive(Debug, Clone)]
@@ -31,8 +30,8 @@ impl From<Expense> for ExpenseDTO {
             user_id: expense.user_id,
             amount: expense.amount,
             category: expense.category.to_string(),
-            store_name: expense.store_name,
-            description: expense.description,
+            store_name: expense.store_name.unwrap_or_default(),
+            description: expense.description.unwrap_or_default(),
             timestamp: expense.timestamp,
             formatted_date,
         }
@@ -42,6 +41,7 @@ impl From<Expense> for ExpenseDTO {
 #[derive(Debug, Clone)]
 pub enum ExpenseError {
     InvalidAmount,
+    InsufficientFunds,
     DatabaseError(String),
     NotFound,
 }
@@ -50,6 +50,7 @@ impl std::fmt::Display for ExpenseError {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         match self {
             ExpenseError::InvalidAmount => write!(f, "Invalid amount"),
+            ExpenseError::InsufficientFunds => write!(f, "Insufficient funds"),
             ExpenseError::DatabaseError(msg) => write!(f, "Database error: {}", msg),
             ExpenseError::NotFound => write!(f, "Expense not found"),
         }
@@ -60,11 +61,12 @@ impl std::error::Error for ExpenseError {}
 
 pub struct ExpenseService {
     expense_db: Arc<ExpenseDB>,
+    finance_db: Arc<FinanceDB>,
 }
 
 impl ExpenseService {
-    pub fn new(expense_db: Arc<ExpenseDB>) -> Self {
-        Self { expense_db }
+    pub fn new(expense_db: Arc<ExpenseDB>, finance_db: Arc<FinanceDB>) -> Self {
+        Self { expense_db, finance_db }
     }
 
     pub fn available_categories() -> Vec<String> {
@@ -95,13 +97,22 @@ impl ExpenseService {
             return Err(ExpenseError::InvalidAmount);
         }
 
+        let balance = self
+            .finance_db
+            .get_balance(user_id)
+            .map_err(|e| ExpenseError::DatabaseError(e.to_string()))?;
+
+        if amount > balance {
+            return Err(ExpenseError::InsufficientFunds);
+        }
+
         let expense = Expense {
             id: None,
             user_id,
             amount,
             category,
-            store_name,
-            description,
+            store_name: Some(store_name),
+            description: Some(description),
             timestamp: Utc::now().timestamp(),
         };
 
@@ -115,6 +126,7 @@ impl ExpenseService {
 
         Ok(())
     }
+
 
     pub fn list_expenses(&self, user_id: i32) -> Result<Vec<ExpenseDTO>, ExpenseError> {
         let expenses = self

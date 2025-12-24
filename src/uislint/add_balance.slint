@@ -3,14 +3,18 @@ import { Button, LineEdit } from "std-widgets.slint";
 export component AddBalancePage {
 
     in property <float> current_balance;
-
+    in property <float> parsed_amount;
 
     in-out property <string> amount;
     in-out property <string> error;
+
+    in-out property <string> current_balance_text;
     
 
     callback save_clicked();
     callback back_clicked();
+    callback amount_changed(string);
+    callback set_amount_and_parse(string);
 
    Rectangle {
     width: 414px;
@@ -31,6 +35,14 @@ export component AddBalancePage {
         }
 
         Text {
+            text: "This amount will be added to your wallet balance.";
+            font-size: 13px;
+            color: #888;
+            height: 30px;
+        }
+
+
+        Text {
             text: "Current balance:";
             font-size: 17px;
             font-weight: 700;
@@ -38,7 +50,7 @@ export component AddBalancePage {
             color: #666;
         }
         Text {
-            text: "$ " + root.current_balance;
+            text:  root.current_balance_text;
             font-size: 17px;
             height: 60px;
             color: #666;
@@ -62,8 +74,112 @@ export component AddBalancePage {
                 height: parent.height;
                 text <=> root.amount;
                 placeholder-text: "Enter amount to add";
+
+                edited(text) => {
+                    root.amount_changed(text);
+                }
             }
         }
+
+        HorizontalLayout {
+    spacing: 12px;
+    height: 40px;
+        padding-top: 20px;
+
+    Rectangle {
+        width: 80px;
+        height: 32px;
+        border-radius: 16px;
+        background: #e6f2f1;
+
+        Text {
+            text: "+100";
+            color: #438883;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        TouchArea {
+            clicked => { root.set_amount_and_parse("100"); }
+        }
+    }
+
+        Rectangle {
+            width: 80px;
+            height: 32px;
+            border-radius: 16px;
+            background: #e6f2f1;
+
+            Text {
+                text: "+500";
+                color: #438883;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            TouchArea {
+                clicked => { root.set_amount_and_parse("500"); }
+            }
+        }
+
+        Rectangle {
+            width: 80px;
+            height: 32px;
+            border-radius: 16px;
+            background: #e6f2f1;
+
+            Text {
+                text: "+1000";
+                color: #438883;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            TouchArea {
+                clicked => { root.set_amount_and_parse("1000"); }
+            }
+        }
+        Rectangle {
+            width: 80px;
+            height: 32px;
+            border-radius: 16px;
+            background: #e6f2f1;
+
+            Text {
+                text: "+1500";
+                color: #438883;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            TouchArea {
+                clicked => { root.set_amount_and_parse("1500"); }
+            }
+        }
+    }
+
+    Text {
+        height: 30px;
+    }
+
+
+        if root.parsed_amount > 0 : Text {
+            text: "New balance will be: $ "
+                + (root.current_balance + root.parsed_amount);
+            font-size: 14px;
+            color: #438883;
+            height: 30px;
+        }
+
+
 
         if root.error != "" : Text {
             text: root.error;
@@ -72,27 +188,30 @@ export component AddBalancePage {
         }
 
         Text{
-            height: 350px;
+            height: 200px;
         }
 
         Rectangle {
-            height: 52px;
-            border-radius: 40px;
-            background: #438883;
+        height: 52px;
+        border-radius: 40px;
+        background: #438883;
+        opacity: root.parsed_amount > 0 ? 1.0 : 0.5;
 
-            Text {
-                text: "Save";
-                color: white;
-                horizontal-alignment: center;
-                vertical-alignment: center;
-                font-size: 16px;
-                font-weight: 600;
-            }
-
-            TouchArea {
-                clicked => root.save_clicked();
-            }
+        Text {
+            text: "Save";
+            color: white;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 16px;
+            font-weight: 600;
         }
+
+        TouchArea {
+            enabled: root.parsed_amount > 0;
+            clicked => root.save_clicked();
+        }
+    }
+
 
         
 

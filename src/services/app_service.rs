@@ -23,7 +23,7 @@ impl AppService {
 
         Self {
             user_service: UserService::new(user_db),
-            expense_service: ExpenseService::new(expense_db),
+            expense_service: ExpenseService::new(expense_db, Arc::clone(&finance_db)),
             finance_service: FinanceService::new(finance_db),
         }
     }

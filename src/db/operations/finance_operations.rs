@@ -47,24 +47,52 @@ impl FinanceDB {
         )
     }
 
+     fn start_of_current_month() -> i64 {
+        use chrono::{Datelike, Local, TimeZone};
+
+        let now = Local::now();
+        Local
+            .with_ymd_and_hms(now.year(), now.month(), 1, 0, 0, 0)
+            .unwrap()
+            .timestamp()
+    }
+
     pub fn budget_left(&self, user_id: i32) -> Result<f64> {
         let budget: f64 = self.get_budget(user_id)?;
 
+        let month_start = Self::start_of_current_month();
+
         let spent: f64 = self.conn.query_row(
-            "SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE user_id = ?1",
-            [user_id],
+            "
+            SELECT COALESCE(SUM(amount), 0)
+            FROM expenses
+            WHERE user_id = ?1
+            AND amount > 0
+            AND timestamp >= ?2
+            ",
+            rusqlite::params![user_id, month_start],
             |row| row.get(0),
         )?;
+
 
         Ok(budget - spent)
     }
 
     pub fn total_expenses(&self, user_id: i32) -> Result<f64> {
+        let month_start = Self::start_of_current_month();
+
         self.conn.query_row(
-            "SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE user_id = ?1",
-            [user_id],
+            "
+            SELECT COALESCE(SUM(amount), 0)
+            FROM expenses
+            WHERE user_id = ?1
+            AND amount > 0
+            AND timestamp >= ?2
+            ",
+            rusqlite::params![user_id, month_start],
             |row| row.get(0),
         )
+
     }
 
     pub fn top_spending(&self, user_id: i32) -> Result<Vec<(String, f64)>> {
@@ -101,5 +129,22 @@ impl FinanceDB {
         Ok(rows.filter_map(Result::ok).collect())
     }
 
+    pub fn insert_income_transaction(
+        &self,
+        user_id: i32,
+        amount: f64,
+        category: &str,
+    ) -> Result<()> {
+        self.conn.execute(
+            "
+            INSERT INTO expenses (user_id, amount, category, store_name, description, timestamp)
+            VALUES (?1, ?2, ?3, 'Wallet', 'Balance added', strftime('%s','now'))
+            ",
+            rusqlite::params![user_id, amount, category],
+        )?;
+        Ok(())
+    }
+
+   
 
 }

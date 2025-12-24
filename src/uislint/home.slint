@@ -85,12 +85,14 @@ component ActionButton {
 export component HomePage {
     in-out property <bool> show_balance_menu: false;
 
-
     in property <[HomeTransaction]> transactions;
     in property <string> user_name;
     in property <float> total_balance;
     in property <float> left_budget;
     in property <float> expenses;
+    in property <string> total_balance_text;
+    in property <string> expenses_text;
+    in property <string> left_budget_text;
 
 
     callback transaction_clicked(int);
@@ -138,6 +140,7 @@ export component HomePage {
             ScrollView {
                 VerticalLayout {
                     spacing: 0px;
+                    padding-bottom: 50px;
 
                     Rectangle {
                         padding-top: 8px;
@@ -245,7 +248,7 @@ export component HomePage {
                                 }
 
                                 Text {
-                                    text: "$ " + root.total_balance;
+                                    text: root.total_balance_text;
                                     color: white;
                                     font-size: 28px;
                                     font-weight: 700;
@@ -264,7 +267,7 @@ export component HomePage {
                                         }
 
                                         Text {
-                                            text: "$ " + root.left_budget;
+                                            text: root.left_budget_text;
                                             color: white;
                                             font-size: 14px;
                                             font-weight: 600;
@@ -281,7 +284,7 @@ export component HomePage {
                                         }
 
                                         Text {
-                                            text: "$ " + root.expenses;
+                                            text: root.expenses_text;
                                             color: white;
                                             font-size: 14px;
                                             font-weight: 600;

@@ -14,8 +14,8 @@ pub fn export_all_csv(expenses: Vec<Expense>, username: &str) {
             e.user_id,
             e.amount,
             e.category,
-            e.store_name,
-            e.description,
+            e.store_name.as_deref().unwrap_or("N/A"),
+            e.description.as_deref().unwrap_or("N/A"),
             e.timestamp
         ).unwrap();
     }
@@ -31,8 +31,8 @@ pub fn export_all_txt(expenses: Vec<Expense>, username: &str) {
             e.id.unwrap_or(0),
             e.amount,
             e.category,
-            e.store_name,
-            e.description,
+            e.store_name.as_deref().unwrap_or("N/A"),
+            e.description.as_deref().unwrap_or("N/A"),
             e.timestamp
         ).unwrap();
     }
