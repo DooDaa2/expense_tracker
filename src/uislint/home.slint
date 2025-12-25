@@ -98,6 +98,7 @@ export component HomePage {
     callback transaction_clicked(int);
     callback add_balance();
     callback send_balance();
+    callback see_all_clicked();
 
     Rectangle {
         width: 414px;
@@ -315,6 +316,9 @@ export component HomePage {
                             text: "See all";
                             font-size: 14px;
                             color: #438883;
+                            TouchArea {
+                                clicked => root.see_all_clicked();
+                            }
                         }
                     }
 

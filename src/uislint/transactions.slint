@@ -1,0 +1,66 @@
+import { HomeTransaction } from "main.slint";
+
+export component TransactionsPage {
+
+    in property <[HomeTransaction]> transactions;
+
+    callback back_clicked(int );
+
+    Rectangle {
+        width: 414px;
+        height: 896px;
+        background: white;
+
+        VerticalLayout {
+            spacing: 16px;
+
+            Rectangle {
+                height: 100px;
+                background: #438883;
+
+                HorizontalLayout {
+                    padding: 24px;
+                    alignment: space-between;
+
+                    Text {
+                        text: "<";
+                        color: white;
+                        font-size: 22px;
+
+                        TouchArea {
+                            clicked => root.back_clicked(-1);
+                        }
+                    }
+
+                    Text {
+                        text: "All Transactions";
+                        color: white;
+                        font-size: 18px;
+                        font-weight: 600;
+                    }
+
+                    Rectangle { width: 22px; }
+                }
+            }
+
+            ScrollView {
+                VerticalLayout {
+                    padding: 16px;
+                    spacing: 10px;
+
+                    for t in root.transactions : HomeTransaction {
+                        id: t.id;
+                        title: t.title;
+                        date: t.date;
+                        amount: t.amount;
+                        positive: t.positive;
+
+                        TouchArea {
+                            clicked => root.back_clicked(t.id);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

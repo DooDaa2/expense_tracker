@@ -41,6 +41,7 @@ impl FromStr for Category {
             "Bills" => Ok(Category::Bills),
             "Health" => Ok(Category::Health),
             "Other" => Ok(Category::Other),
+            "Income" => Ok(Category::Income),
             _ => Err(()),
         }
     }

@@ -68,6 +68,7 @@ impl FinanceDB {
             FROM expenses
             WHERE user_id = ?1
             AND amount > 0
+            AND category != 'Income'
             AND timestamp >= ?2
             ",
             rusqlite::params![user_id, month_start],
@@ -87,6 +88,7 @@ impl FinanceDB {
             FROM expenses
             WHERE user_id = ?1
             AND amount > 0
+            AND category != 'Income'
             AND timestamp >= ?2
             ",
             rusqlite::params![user_id, month_start],
@@ -100,6 +102,7 @@ impl FinanceDB {
             "SELECT category, SUM(amount) as total
              FROM expenses
              WHERE user_id = ?1
+             AND category != 'Income'
              GROUP BY category
              ORDER BY total DESC
              LIMIT 5",

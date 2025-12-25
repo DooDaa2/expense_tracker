@@ -9,7 +9,7 @@ import { ExtractPage, ExtractPage } from "extract.slint";
 import { StatisticsPage } from "statistics.slint";
 import { ProfilePage } from "profile.slint";
 import { TransactionDetailsPage } from "transaction_details.slint";
-
+import { TransactionsPage } from "transactions.slint";
 export enum Page {
     Login,
     Signup,
@@ -20,7 +20,8 @@ export enum Page {
     Extract,
     Statistics,
     Profile,
-    TransactionDetails
+    TransactionDetails,
+    Transactions
 }
 
 
@@ -65,6 +66,7 @@ export component AppWindow inherits Window {
     height: 896px;
 
     in-out property <Page> current_page: Page.Login;
+    in-out property <[HomeTransaction]> all_transactions;
 
     in-out property <[string]> available_categories;
     in-out property <int> selected_category_index;
@@ -300,12 +302,25 @@ TransactionDetailsPage {
     back_clicked => { root.current_page = Page.Home; }
 }
 
+TransactionsPage {
+    visible: root.current_page == Page.Transactions;
+    transactions: root.all_transactions;
+
+    back_clicked(id) => {
+        if (id >= 0) {
+            root.transaction_clicked(id);
+        } else {
+            root.current_page = Page.Home;
+        }
+    }
+}
+
 
                 ExtractPage {
                     visible: root.current_page == Page.Extract;
                     is_monthly <=> root.extract_is_monthly;
-                    month <=> root.extract_month;
-                    year <=> root.extract_year;
+                    month_input <=> root.extract_month;
+                    year_input <=> root.extract_year;
 
                     extract_clicked => { root.extract_clicked(); }
                 }

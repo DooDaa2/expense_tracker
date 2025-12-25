@@ -310,8 +310,13 @@ ui.on_transaction_clicked({
         if let Some(ui) = ui.upgrade() {
             if let Ok(expense) = app_service.get_expense_by_id(expense_id) {
                 ui.set_details_category(expense.category.to_string().into());
-                ui.set_details_amount(format!("-${:.2}", expense.amount).into());
-                let date = chrono::DateTime::<chrono::Utc>::from_timestamp(expense.timestamp, 0)
+                let amount_text = match expense.category {
+                        Category::Income => format!("+${:.2}", expense.amount),
+                        _ => format!("-${:.2}", expense.amount),
+                    };
+
+                    ui.set_details_amount(amount_text.into());
+                    let date = chrono::DateTime::<chrono::Utc>::from_timestamp(expense.timestamp, 0)
                     .unwrap()
                     .with_timezone(&chrono::Local)
                     .format("%a, %d %b %Y %H:%M")
@@ -422,6 +427,47 @@ ui.on_extract_clicked({
     }
 });
 
+ui.on_see_all_clicked({
+    let ui = ui.as_weak();
+    let app_service = app_service.clone();
+    let state = app_state.clone();
+
+    move || {
+        let ui = ui.unwrap();
+        let user_id = state.lock().unwrap().current_user_id.unwrap();
+
+        if let Ok(expenses) = app_service.list_expenses(user_id) {
+            let txs = expenses.into_iter().map(|e| {
+                let positive = e.category == "Income";
+
+                let amount = if positive {
+                    format!("+${:.2}", e.amount)
+                } else {
+                    format!("-${:.2}", e.amount)
+                };
+
+                let date = chrono::DateTime::<chrono::Utc>::from_timestamp(e.timestamp, 0)
+                    .unwrap()
+                    .with_timezone(&chrono::Local)
+                    .format("%d %b")
+                    .to_string();
+
+                HomeTransaction {
+                    id: e.id.unwrap(),
+                    title: e.category.to_string(),
+                    date,
+                    amount,
+                    positive,
+                }
+            }).collect::<Vec<_>>();
+
+            ui.set_all_transactions(txs.into());
+            ui.set_current_page(Page::Transactions);
+        }
+    }
+});
+
+
 
 }
 
@@ -465,7 +511,7 @@ fn load_home_data(
 
     }
 
-    if let Ok(data) = app_service.get_recent_transactions(user_id, 10) {
+    if let Ok(data) = app_service.get_recent_transactions(user_id, 12) {
         let transactions = map_home_transactions(data);
 
         ui.set_home_transactions(
