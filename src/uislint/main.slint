@@ -118,6 +118,10 @@ export component AppWindow inherits Window {
     in-out property <string> details_store;
     in-out property <string> details_description;
 
+    in-out property <bool> extract_is_monthly;
+    in-out property <string> extract_month;
+    in-out property <string> extract_year;
+
 
 
     callback login_clicked(string, string);
@@ -299,6 +303,9 @@ TransactionDetailsPage {
 
                 ExtractPage {
                     visible: root.current_page == Page.Extract;
+                    is_monthly <=> root.extract_is_monthly;
+                    month <=> root.extract_month;
+                    year <=> root.extract_year;
 
                     extract_clicked => { root.extract_clicked(); }
                 }

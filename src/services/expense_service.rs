@@ -183,5 +183,24 @@ impl ExpenseService {
         .get_expense_by_id(expense_id)
         .map_err(|e| ExpenseError::DatabaseError(e.to_string()))
 }
-    
+ pub fn get_monthly_report_raw(
+    &self,
+    user_id: i32,
+    month: i32,
+    year: i32,
+) -> Result<Vec<Expense>, ExpenseError> {
+    self.expense_db
+        .monthly_report(user_id, month, year)
+        .map_err(|e| ExpenseError::DatabaseError(e.to_string()))
+}
+
+pub fn get_yearly_report_raw(
+    &self,
+    user_id: i32,
+    year: i32,
+) -> Result<Vec<Expense>, ExpenseError> {
+    self.expense_db
+        .yearly_report(user_id, year)
+        .map_err(|e| ExpenseError::DatabaseError(e.to_string()))
+}   
 }

@@ -4,6 +4,7 @@ use slint::ComponentHandle;
 use slint::VecModel;
 use std::rc::Rc;
 
+use crate::export::csv_export;
 
 use crate::services::app_service::AppService;
 use crate::db::models::Category;
@@ -348,6 +349,75 @@ ui.on_expense_amount_changed({
         if let Some(ui) = ui.upgrade() {
             let parsed = text.parse::<f64>().unwrap_or(0.0);
             ui.set_expense_parsed_amount(parsed as f32);
+        }
+    }
+});
+ui.on_extract_clicked({
+    let ui = ui.as_weak();
+    let app_service = app_service.clone();
+    let app_state = app_state.clone();
+
+    move || {
+        let ui = match ui.upgrade() {
+            Some(u) => u,
+            None => return,
+        };
+
+        let user_id = match app_state.lock().unwrap().current_user_id {
+            Some(id) => id,
+            None => return,
+        };
+
+        let username = ui.get_user_name().to_string();
+
+        if ui.get_extract_is_monthly() {
+            // -------- MONTHLY --------
+            let month: i32 = match ui.get_extract_month().parse() {
+                Ok(m) if (1..=12).contains(&m) => m,
+                _ => {
+                    ui.set_add_expense_error("Invalid month (1–12)".into());
+                    return;
+                }
+            };
+
+            let year: i32 = match ui.get_extract_year().parse() {
+                Ok(y) => y,
+                _ => {
+                    ui.set_add_expense_error("Invalid year".into());
+                    return;
+                }
+            };
+
+            match app_service.get_monthly_report_raw(user_id, month, year) {
+            Ok(expenses) => {
+            csv_export::export_all_csv(expenses, &username);
+            ui.set_add_expense_error("CSV exported successfully".into());
+            }
+
+                Err(e) => {
+                    ui.set_add_expense_error(e.to_string().into());
+                }
+            }
+
+        } else {
+            // -------- YEARLY --------
+            let year: i32 = match ui.get_extract_year().parse() {
+                Ok(y) => y,
+                _ => {
+                    ui.set_add_expense_error("Invalid year".into());
+                    return;
+                }
+            };
+
+            match app_service.get_yearly_report_raw(user_id, year) {
+                Ok(expenses) => {
+                    csv_export::export_all_csv(expenses, &username);
+                    ui.set_add_expense_error("CSV exported successfully".into());
+                }
+                Err(e) => {
+                    ui.set_add_expense_error(e.to_string().into());
+                }
+            }
         }
     }
 });

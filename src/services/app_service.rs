@@ -123,5 +123,20 @@ impl AppService {
     pub fn get_expense_by_id(&self, expense_id: i32) -> Result<Expense, ExpenseError> {
     self.expense_service.get_expense_by_id(expense_id)
 }
+pub fn get_monthly_report_raw(
+    &self,
+    user_id: i32,
+    month: i32,
+    year: i32,
+) -> Result<Vec<Expense>, ExpenseError> {
+    self.expense_service.get_monthly_report_raw(user_id, month, year)
+}
 
+pub fn get_yearly_report_raw(
+    &self,
+    user_id: i32,
+    year: i32,
+) -> Result<Vec<Expense>, ExpenseError> {
+    self.expense_service.get_yearly_report_raw(user_id, year)
+}
 }

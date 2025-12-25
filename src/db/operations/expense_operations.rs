@@ -167,5 +167,21 @@ pub fn get_expense_by_id(&self, id: i32) -> Result<Expense> {
         }),
     )
 }
+pub fn monthly_report_raw(
+    &self,
+    user_id: i32,
+    month: i32,
+    year: i32,
+) -> Result<Vec<Expense>> {
+    self.monthly_report(user_id, month, year)
+}
+
+pub fn yearly_report_raw(
+    &self,
+    user_id: i32,
+    year: i32,
+) -> Result<Vec<Expense>> {
+    self.yearly_report(user_id, year)
+}
 
 }

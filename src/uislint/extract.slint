@@ -2,9 +2,16 @@ import { LineEdit, Button } from "std-widgets.slint";
 
 export component ExtractPage {
 
+    // ===== State =====
     in-out property <bool> is_monthly: true;
-    in-out property <string> month;
-    in-out property <string> year;
+    in-out property <string> month_input;
+    in-out property <string> year_input;
+    in-out property <string> error_message;
+    in-out property <string> success_message;
+
+    // ===== Button enabled rule (NO parsing) =====
+    in property <bool> can_extract:
+        root.year_input != "" && (!root.is_monthly || root.month_input != "");
 
     callback back_clicked();
     callback extract_clicked();
@@ -17,6 +24,7 @@ export component ExtractPage {
         VerticalLayout {
             spacing: 20px;
 
+            // ===== Header =====
             Rectangle {
                 height: 180px;
                 background: @linear-gradient(
@@ -38,9 +46,7 @@ export component ExtractPage {
                             font-size: 24px;
 
                             TouchArea {
-                                clicked => {
-                                    root.back_clicked();
-                                }
+                                clicked => root.back_clicked();
                             }
                         }
 
@@ -56,6 +62,7 @@ export component ExtractPage {
                 }
             }
 
+            // ===== Content =====
             Rectangle {
                 border-radius: 20px;
                 background: white;
@@ -71,9 +78,9 @@ export component ExtractPage {
                         color: #2f2f2f;
                     }
 
+                    // ===== Period Selector =====
                     VerticalLayout {
                         spacing: 12px;
-                        padding-bottom: 400px;
 
                         Rectangle {
                             height: 44px;
@@ -95,7 +102,6 @@ export component ExtractPage {
                                     text: "Monthly";
                                     font-size: 14px;
                                     font-weight: 500;
-                                    color: #000;
                                 }
                             }
 
@@ -126,26 +132,28 @@ export component ExtractPage {
                                     text: "Yearly";
                                     font-size: 14px;
                                     font-weight: 500;
-                                    color: #000;
                                 }
                             }
 
                             TouchArea {
                                 clicked => {
                                     root.is_monthly = false;
+                                    root.month_input = "";
                                 }
                             }
                         }
                     }
 
-                    if (root.is_monthly): VerticalLayout {
+                    Text { height: 10px; }
+
+                    // ===== MONTH (Monthly only) =====
+                    if (root.is_monthly) : VerticalLayout {
                         spacing: 6px;
-                        
+
                         Text {
-                            text: "MONTH";
+                            text: "MONTH (1 - 12)";
                             font-size: 12px;
                             font-weight: 600;
-                            color: #2f2f2f;
                         }
 
                         Rectangle {
@@ -156,20 +164,20 @@ export component ExtractPage {
                             LineEdit {
                                 width: parent.width;
                                 height: parent.height;
-                                text: root.month;
-                                placeholder-text: "January";
+                                text <=> root.month_input;
+                                placeholder-text: "3";
                             }
                         }
                     }
 
-                    if (!root.is_monthly): VerticalLayout {
+                    // ===== YEAR (Always shown – ONLY ONCE) =====
+                    VerticalLayout {
                         spacing: 6px;
 
                         Text {
                             text: "YEAR";
                             font-size: 12px;
                             font-weight: 600;
-                            color: #2f2f2f;
                         }
 
                         Rectangle {
@@ -180,30 +188,43 @@ export component ExtractPage {
                             LineEdit {
                                 width: parent.width;
                                 height: parent.height;
-                                text: root.year;
+                                text <=> root.year_input;
                                 placeholder-text: "2025";
                             }
                         }
                     }
 
+                    // ===== Error =====
+                    if (root.error_message != "") : Text {
+                        text: root.error_message;
+                        color: #F95B51;
+                        font-size: 13px;
+                    }
+
+                    // ===== Success =====
+                    if (root.success_message != "") : Text {
+                        text: root.success_message;
+                        color: #25A969;
+                        font-size: 13px;
+                    }
+
+                    Text { height: 60px; }
+
+                    // ===== Extract Button =====
                     Rectangle {
                         height: 52px;
                         border-radius: 40px;
-
-                        background: @linear-gradient(
-                            180deg,
-                            #69AEA9 0%,
-                            #3F8782 100%
-                        );
+                        background: root.can_extract
+                            ? @linear-gradient(180deg, #69AEA9 0%, #3F8782 100%)
+                            : #cccccc;
 
                         Button {
                             width: parent.width;
                             height: parent.height;
                             text: "Extract";
+                            enabled: root.can_extract;
 
-                            clicked => {
-                                root.extract_clicked();
-                            }
+                            clicked => root.extract_clicked();
                         }
                     }
                 }
