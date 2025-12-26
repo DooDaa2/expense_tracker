@@ -454,14 +454,17 @@ ui.on_see_all_clicked({
 
                 HomeTransaction {
                     id: e.id.unwrap(),
-                    title: e.category.to_string(),
-                    date,
-                    amount,
+                    title: e.category.to_string().into(),
+                    date: date.into(),
+                    amount: amount.into(),
                     positive,
                 }
             }).collect::<Vec<_>>();
 
-            ui.set_all_transactions(txs.into());
+            ui.set_all_transactions(
+                ModelRc::from(Rc::new(VecModel::from(txs)))
+            );
+
             ui.set_current_page(Page::Transactions);
         }
     }
@@ -472,7 +475,7 @@ ui.on_see_all_clicked({
 }
 
 fn format_currency(value: f64) -> String {
-    let mut s = format!("{:.2}", value.abs());
+    let s = format!("{:.2}", value.abs());
     let mut chars = s.chars().collect::<Vec<_>>();
 
     let dot = chars.len() - 3;

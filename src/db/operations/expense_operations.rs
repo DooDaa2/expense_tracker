@@ -37,7 +37,9 @@ impl ExpenseDB {
     pub fn list_expenses(&self, user_id: i32) -> Result<Vec<Expense>> {
         let mut stmt = self.conn.prepare(
             "SELECT id, user_id, amount, category, store_name, description, timestamp 
-            FROM expenses WHERE user_id = ?1",
+            FROM expenses 
+            WHERE user_id = ?1
+            ORDER BY timestamp DESC",
         )?;
         
         let rows = stmt.query_map(params![user_id], |row| {

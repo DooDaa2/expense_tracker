@@ -10,6 +10,10 @@ import { StatisticsPage } from "statistics.slint";
 import { ProfilePage } from "profile.slint";
 import { TransactionDetailsPage } from "transaction_details.slint";
 import { TransactionsPage } from "transactions.slint";
+
+import { HomeTransaction } from "models.slint";
+
+
 export enum Page {
     Login,
     Signup,
@@ -49,15 +53,6 @@ component NavButton {
         }
     }
 }
-
-export struct HomeTransaction {
-    id: int,
-    title: string,
-    date: string,
-    amount: string,
-    positive: bool,
-}
-
 
 
 export component AppWindow inherits Window {
@@ -146,6 +141,7 @@ export component AppWindow inherits Window {
     callback set_amount_and_parse(string);
     callback budget_changed(string);
     callback expense_amount_changed(string);
+    callback see_all_clicked();
 
     Rectangle {
         background: white;
@@ -211,7 +207,11 @@ HomePage {
 
     transaction_clicked(expense_id) => {
         root.transaction_clicked(expense_id);
-}
+    }
+
+    see_all_clicked => {
+        root.see_all_clicked();
+    }
 }
 
 AddExpensePage {
