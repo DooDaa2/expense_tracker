@@ -37,6 +37,8 @@ export component ProfilePage {
     in property <string> name: "Enjelin Morgeana";
     in property <string> username: "@enjelin_morgeana";
 
+    callback logout_clicked();
+
     callback back_clicked();
     callback invite_clicked();
     callback account_info_clicked();
@@ -54,7 +56,7 @@ export component ProfilePage {
             spacing: 16px;
 
             Rectangle {
-                height: 240px;
+                height: 180px;
                 background: @linear-gradient(
                     180deg,
                     #438883 0%,
@@ -62,17 +64,19 @@ export component ProfilePage {
                 );
 
                 VerticalLayout {
-                    padding: 24px;
-                    spacing: 12px;
+                    padding: 2px;
+                    spacing: 12px;  
 
                     HorizontalLayout {
                         alignment: space-between;
-                        padding-top: 90px;
+                        padding-top: 90px;      
+                    
 
                         Text {
                             text: "<";
                             color: white;
                             font-size: 24px;
+                            height: 24px;
 
                             TouchArea {
                                 clicked => root.back_clicked();
@@ -83,7 +87,8 @@ export component ProfilePage {
                             text: "Profile";
                             color: white;
                             font-size: 18px;
-                            font-weight: 600;
+                            font-weight: 600;   
+                            height: 24px;
                         }
 
                         Rectangle { width: 24px; }
@@ -92,7 +97,7 @@ export component ProfilePage {
             }
 
             Rectangle {
-                height: 120px;
+                height: 60px;
                 background: transparent;
 
                 Rectangle {
@@ -101,7 +106,8 @@ export component ProfilePage {
                     width: 120px;
                     height: 120px;
                     border-radius: 60px;
-                    background: #e0e0e0;
+                    background: #e0e0e0;    
+                    
 
                     Text {
                         text: "👤";
@@ -117,27 +123,42 @@ export component ProfilePage {
                 font-size: 20px;
                 font-weight: 600;
                 horizontal-alignment: center;
-                color: #000;
+                color: #000;    
+                height: 24px;
             }
 
-            Text {
-                text: root.username;
-                font-size: 14px;
-                color: #438883;
-                horizontal-alignment: center;
-            }
 
             VerticalLayout {
-                padding: 24px;
-                spacing: 12px;
-
+                spacing: 15px;
+                height: 300px;
                 ProfileItem { text: "Invite Friends"; clicked => root.invite_clicked(); }
                 ProfileItem { text: "Account info"; clicked => root.account_info_clicked(); }
                 ProfileItem { text: "Privacy"; clicked => root.privacy_clicked(); }
-                ProfileItem { text: "Extract summary"; clicked => root.extract_summary_clicked(); }
                 ProfileItem { text: "Login and security"; clicked => root.security_clicked(); }
                 ProfileItem { text: "Data and privacy"; clicked => root.data_privacy_clicked(); }
+
+                 Rectangle {
+                height: 52px;
+                border-radius: 26px;
+                background: #F95B51;
+                padding-top: 20px;
+
+                Text {
+                    text: "Logout";
+                    color: white;
+                    font-size: 16px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    clicked => root.logout_clicked();
+                }
             }
+            }
+                       
+
         }
     }
 }

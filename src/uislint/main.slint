@@ -10,6 +10,8 @@ import { StatisticsPage } from "statistics.slint";
 import { ProfilePage } from "profile.slint";
 import { TransactionDetailsPage } from "transaction_details.slint";
 import { TransactionsPage } from "transactions.slint";
+import {StatItemModel} from "models.slint";
+
 
 import { HomeTransaction } from "models.slint";
 
@@ -60,6 +62,9 @@ export component AppWindow inherits Window {
     width: 414px;
     height: 896px;
 
+    in-out property <string> profile_name;
+    in-out property <string> profile_username;
+
     in-out property <Page> current_page: Page.Login;
     in-out property <[HomeTransaction]> all_transactions;
 
@@ -68,6 +73,14 @@ export component AppWindow inherits Window {
     in-out property <string> login_error;
     in-out property <string> signup_error;
     in-out property <string> user_name;
+
+
+    in-out property <bool> stats_is_monthly: true;
+    in-out property <string> stats_month;
+    in-out property <string> stats_year;
+    in-out property <[StatItemModel]> stats_category_stats;
+    in-out property <[StatItemModel]> stats_top_spending;
+    callback load_statistics();
 
 
     in-out property <string> name;
@@ -107,6 +120,10 @@ export component AppWindow inherits Window {
     in-out property <string> expense_amount;
     in-out property <float> parsed_expense_amount;
 
+    in-out property <string> extract_error_message;
+    in-out property <string> extract_success_message;
+
+
 
 
     in-out property <string> details_category;
@@ -142,6 +159,7 @@ export component AppWindow inherits Window {
     callback budget_changed(string);
     callback expense_amount_changed(string);
     callback see_all_clicked();
+    callback logout_clicked();
 
     Rectangle {
         background: white;
@@ -321,16 +339,32 @@ TransactionsPage {
                     is_monthly <=> root.extract_is_monthly;
                     month_input <=> root.extract_month;
                     year_input <=> root.extract_year;
+                    error_message <=> root.extract_error_message;
+                    success_message <=> root.extract_success_message;
 
                     extract_clicked => { root.extract_clicked(); }
                 }
 
                 StatisticsPage {
                     visible: root.current_page == Page.Statistics;
+
+                    is_monthly <=> root.stats_is_monthly;
+                    month_input <=> root.stats_month;
+                    year_input <=> root.stats_year;
+
+                    category_stats <=> root.stats_category_stats;
+                    top_spending <=> root.stats_top_spending;
+
+                    back_clicked => { root.current_page = Page.Home; }
                 }
 
                 ProfilePage {
                     visible: root.current_page == Page.Profile;
+                        name: root.profile_name;
+                        username: root.profile_username;
+                                logout_clicked => {
+                    root.logout_clicked();
+                }
 
                     invite_clicked => { root.invite_clicked(); }
                     account_info_clicked => { root.account_info_clicked(); }
@@ -366,7 +400,10 @@ TransactionsPage {
                         NavButton {
                             text: "Stats";
                             active: root.current_page == Page.Statistics;
-                            clicked => { root.current_page = Page.Statistics; }
+                            clicked => {
+                                root.current_page = Page.Statistics;
+                                root.load_statistics();   
+                            }
                         }
 
                         Rectangle {
@@ -389,11 +426,19 @@ TransactionsPage {
 
                         }
 
-                        NavButton {
-                            text: "Extract";
-                            active: root.current_page == Page.Extract;
-                            clicked => { root.current_page = Page.Extract; }
-                        }
+                            NavButton {
+                                text: "Extract";
+                                active: root.current_page == Page.Extract;
+                                clicked => {
+                                    root.extract_is_monthly = true;
+                                    root.extract_month = "";
+                                    root.extract_year = "";
+                                    root.extract_error_message = "";
+                                    root.extract_success_message = "";
+                                    root.current_page = Page.Extract;
+                                }
+                            }
+
 
                         NavButton {
                             text: "Profile";

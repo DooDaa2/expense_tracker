@@ -9,6 +9,7 @@ export component ExtractPage {
     in-out property <string> error_message;
     in-out property <string> success_message;
 
+
     // ===== Button enabled rule (NO parsing) =====
     in property <bool> can_extract:
         root.year_input != "" && (!root.is_monthly || root.month_input != "");
@@ -76,16 +77,18 @@ export component ExtractPage {
                         font-size: 12px;
                         font-weight: 600;
                         color: #2f2f2f;
+                        height: 16px;
                     }
 
                     // ===== Period Selector =====
                     VerticalLayout {
-                        spacing: 12px;
+                        spacing: 12px;  
+                        height: 100px;
 
                         Rectangle {
                             height: 44px;
                             border-radius: 8px;
-                            background: root.is_monthly ? #d7ecea : #e0e0e0;
+                            background: root.is_monthly ? #d7ecea : #b1aeae;
 
                             HorizontalLayout {
                                 padding: 12px;
@@ -115,7 +118,7 @@ export component ExtractPage {
                         Rectangle {
                             height: 44px;
                             border-radius: 8px;
-                            background: !root.is_monthly ? #d7ecea : #e0e0e0;
+                            background: !root.is_monthly ? #d7ecea : #b1aeae;
 
                             HorizontalLayout {
                                 padding: 12px;
@@ -154,12 +157,14 @@ export component ExtractPage {
                             text: "MONTH (1 - 12)";
                             font-size: 12px;
                             font-weight: 600;
+                            color: #2f2f2f; 
+                            height: 16px;
                         }
 
                         Rectangle {
                             height: 44px;
                             border-radius: 8px;
-                            background: #e0e0e0;
+                            background: #b1aeae;
 
                             LineEdit {
                                 width: parent.width;
@@ -178,12 +183,14 @@ export component ExtractPage {
                             text: "YEAR";
                             font-size: 12px;
                             font-weight: 600;
+                            color: #2f2f2f;
+                            height: 16px;   
                         }
 
                         Rectangle {
                             height: 44px;
                             border-radius: 8px;
-                            background: #e0e0e0;
+                            background: #b1aeae;
 
                             LineEdit {
                                 width: parent.width;
@@ -199,6 +206,7 @@ export component ExtractPage {
                         text: root.error_message;
                         color: #F95B51;
                         font-size: 13px;
+                        height: 16px;
                     }
 
                     // ===== Success =====
@@ -206,6 +214,7 @@ export component ExtractPage {
                         text: root.success_message;
                         color: #25A969;
                         font-size: 13px;
+                        height: 16px;
                     }
 
                     Text { height: 60px; }
@@ -216,7 +225,7 @@ export component ExtractPage {
                         border-radius: 40px;
                         background: root.can_extract
                             ? @linear-gradient(180deg, #69AEA9 0%, #3F8782 100%)
-                            : #cccccc;
+                            : #b1aeae;
 
                         Button {
                             width: parent.width;

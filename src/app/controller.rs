@@ -3,6 +3,15 @@ use std::str::FromStr;
 use slint::ComponentHandle;
 use slint::VecModel;
 use std::rc::Rc;
+use chrono::{Datelike, Local};
+
+
+
+
+use std::collections::HashMap;
+
+
+
 
 use crate::export::csv_export;
 
@@ -16,6 +25,7 @@ use crate::{
     AppWindow,
     Page,
     HomeTransaction,
+    StatItemModel,
 };
 
 
@@ -39,11 +49,12 @@ pub fn wire_ui(
 
                     app_state.lock().unwrap().current_user_id = Some(user_id);
 
-                     if let Ok(Some(user)) =
-                        app_service.user_service.get_user(user_id)
-                    {
-                        ui.set_user_name(user.username.into());
-                    }
+                if let Ok(Some(user)) = app_service.user_service.get_user(user_id) {
+                    ui.set_user_name(user.username.clone().into()); 
+                    ui.set_profile_name(user.username.clone().into());
+                    ui.set_profile_username(format!("@{}", user.username).into());
+                }
+
 
                     ui.set_current_page(Page::Home);
                     load_home_data(&ui, &app_service, user_id);
@@ -373,6 +384,10 @@ ui.on_extract_clicked({
             None => return,
         };
 
+        // Clear old messages
+        ui.set_extract_error_message("".into());
+        ui.set_extract_success_message("".into());
+
         let username = ui.get_user_name().to_string();
 
         if ui.get_extract_is_monthly() {
@@ -380,7 +395,7 @@ ui.on_extract_clicked({
             let month: i32 = match ui.get_extract_month().parse() {
                 Ok(m) if (1..=12).contains(&m) => m,
                 _ => {
-                    ui.set_add_expense_error("Invalid month (1–12)".into());
+                    ui.set_extract_error_message("Invalid month (1–12)".into());
                     return;
                 }
             };
@@ -388,44 +403,61 @@ ui.on_extract_clicked({
             let year: i32 = match ui.get_extract_year().parse() {
                 Ok(y) => y,
                 _ => {
-                    ui.set_add_expense_error("Invalid year".into());
+                    ui.set_extract_error_message("Invalid year".into());
                     return;
                 }
             };
+            
 
-            match app_service.get_monthly_report_raw(user_id, month, year) {
-            Ok(expenses) => {
-            csv_export::export_all_csv(expenses, &username);
-            ui.set_add_expense_error("CSV exported successfully".into());
-            }
+match app_service.get_monthly_report_raw(user_id, month, year) {
+    Ok(expenses) => {
+        if expenses.is_empty() {
+            ui.set_extract_error_message(
+                "No expenses found for this month".into()
+            );
+            return;
+        }
 
-                Err(e) => {
-                    ui.set_add_expense_error(e.to_string().into());
-                }
-            }
+        csv_export::export_all_csv(expenses, &username);
+        ui.set_extract_success_message("CSV exported successfully".into());
+    }
+    Err(e) => {
+        ui.set_extract_error_message(e.to_string().into());
+    }
+}
+
 
         } else {
             // -------- YEARLY --------
             let year: i32 = match ui.get_extract_year().parse() {
                 Ok(y) => y,
                 _ => {
-                    ui.set_add_expense_error("Invalid year".into());
+                    ui.set_extract_error_message("Invalid year".into());
                     return;
                 }
             };
 
-            match app_service.get_yearly_report_raw(user_id, year) {
-                Ok(expenses) => {
-                    csv_export::export_all_csv(expenses, &username);
-                    ui.set_add_expense_error("CSV exported successfully".into());
-                }
-                Err(e) => {
-                    ui.set_add_expense_error(e.to_string().into());
-                }
-            }
+match app_service.get_yearly_report_raw(user_id, year) {
+    Ok(expenses) => {
+        if expenses.is_empty() {
+            ui.set_extract_error_message(
+                "No expenses found for this year".into()
+            );
+            return;
+        }
+
+        csv_export::export_all_csv(expenses, &username);
+        ui.set_extract_success_message("CSV exported successfully".into());
+    }
+    Err(e) => {
+        ui.set_extract_error_message(e.to_string().into());
+    }
+}
+
         }
     }
 });
+
 
 ui.on_see_all_clicked({
     let ui = ui.as_weak();
@@ -469,6 +501,124 @@ ui.on_see_all_clicked({
         }
     }
 });
+
+ui.on_load_statistics({
+    let ui = ui.as_weak();
+    let app_service = app_service.clone();
+    let app_state = app_state.clone();
+
+
+    move || {
+        let ui = match ui.upgrade() {
+            Some(u) => u,
+            None => return,
+        };
+
+        let user_id = match app_state.lock().unwrap().current_user_id {
+            Some(id) => id,
+            None => return,
+        };
+
+        // Clear old data
+        ui.set_stats_category_stats(ModelRc::default());
+        ui.set_stats_top_spending(ModelRc::default());
+
+        let is_monthly = ui.get_stats_is_monthly();
+
+        let now = Local::now();
+        let current_year = now.year();
+        let current_month = now.month() as i32;
+
+        let expenses = if is_monthly {
+            app_service
+                .get_monthly_report_raw(user_id, current_month, current_year)
+                .unwrap_or_default()
+        } else {
+            app_service
+                .get_yearly_report_raw(user_id, current_year)
+                .unwrap_or_default()
+        };
+
+
+        // ---------- FILTER OUT INCOME ----------
+        let expenses: Vec<_> = expenses
+            .into_iter()
+            .filter(|e| e.category != Category::Income)
+            .collect();
+
+        if expenses.is_empty() {
+            return;
+        }
+
+        // ---------- CATEGORY AGGREGATION ----------
+        let mut totals: HashMap<String, f64> = HashMap::new();
+        let mut grand_total = 0.0;
+
+        for e in &expenses {
+            *totals.entry(e.category.to_string()).or_insert(0.0) += e.amount;
+            grand_total += e.amount;
+        }
+
+        // ---------- BUILD CHART MODELS ----------
+        let mut category_models: Vec<StatItemModel> = totals
+            .into_iter()
+            .map(|(cat, total)| StatItemModel {
+                title: cat.into(),
+                amount: format!("${:.2}", total).into(),
+                percent: (total / grand_total) as f32,
+            })
+            .collect();
+
+        category_models.sort_by(|a, b| {
+            b.percent
+                .partial_cmp(&a.percent)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        });
+
+
+        ui.set_stats_category_stats(
+            ModelRc::from(Rc::new(VecModel::from(category_models)))
+        );
+
+        // ---------- TOP SPENDING ----------
+        if let Ok(top) = app_service.get_top_spending(user_id) {
+            let top_models: Vec<StatItemModel> = top
+                .into_iter()
+                .map(|(cat, total)| StatItemModel {
+                    title: cat.into(),
+                    amount: format!("- ${:.2}", total).into(),
+                    percent: 0.0,
+                })
+                .collect();
+
+            ui.set_stats_top_spending(
+                ModelRc::from(Rc::new(VecModel::from(top_models)))
+            );
+        }
+    }
+});
+
+ui.on_logout_clicked({
+    let ui = ui.as_weak();
+    let app_state = app_state.clone();
+
+    move || {
+        if let Some(ui) = ui.upgrade() {
+            app_state.lock().unwrap().current_user_id = None;
+
+            ui.set_user_name("".into());
+            ui.set_profile_name("".into());
+            ui.set_profile_username("".into());
+
+            ui.set_home_transactions(ModelRc::default());
+            ui.set_stats_category_stats(ModelRc::default());
+            ui.set_stats_top_spending(ModelRc::default());
+
+            ui.set_current_page(Page::Login);
+        }
+    }
+});
+
 
 
 
