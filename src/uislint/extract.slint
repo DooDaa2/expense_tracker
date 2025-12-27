@@ -25,7 +25,6 @@ export component ExtractPage {
         VerticalLayout {
             spacing: 20px;
 
-            // ===== Header =====
             Rectangle {
                 height: 180px;
                 background: @linear-gradient(
@@ -63,7 +62,6 @@ export component ExtractPage {
                 }
             }
 
-            // ===== Content =====
             Rectangle {
                 border-radius: 20px;
                 background: white;
@@ -80,7 +78,6 @@ export component ExtractPage {
                         height: 16px;
                     }
 
-                    // ===== Period Selector =====
                     VerticalLayout {
                         spacing: 12px;  
                         height: 100px;
@@ -105,6 +102,7 @@ export component ExtractPage {
                                     text: "Monthly";
                                     font-size: 14px;
                                     font-weight: 500;
+                                    color: root.is_monthly ? #2f2f2f : white;
                                 }
                             }
 
@@ -135,6 +133,7 @@ export component ExtractPage {
                                     text: "Yearly";
                                     font-size: 14px;
                                     font-weight: 500;
+                                    color: root.is_monthly ? white: #2f2f2f;
                                 }
                             }
 
@@ -149,7 +148,6 @@ export component ExtractPage {
 
                     Text { height: 10px; }
 
-                    // ===== MONTH (Monthly only) =====
                     if (root.is_monthly) : VerticalLayout {
                         spacing: 6px;
 

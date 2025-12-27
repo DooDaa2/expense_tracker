@@ -27,6 +27,18 @@ export component SetBudgetPage {
             padding-top: 90px;
 
             Text {
+                text: "< Back";
+                color: #438883;
+                font-size: 14px;
+                height: 30px;
+
+                TouchArea {
+                    clicked => root.back_clicked();
+                }
+            }
+
+
+            Text {
                 text: "Set Budget";
                 height: 80px;
                 font-size: 24px;
@@ -112,7 +124,7 @@ export component SetBudgetPage {
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                 width: parent.width;
@@ -135,21 +147,21 @@ export component SetBudgetPage {
                 font-size: 12px;
             }
 
-            if root.parsed_budget > 0 : Text {
+            if root.parsed_budget >= 0 : Text {
                 text: "New budget will be: $ " + root.parsed_budget;
                 font-size: 14px;
                 color: #438883;
             }
 
             Text{
-                height: 150px;
+                height: 130px;
             }
 
             Rectangle {
                 height: 52px;
                 border-radius: 40px;
                 background: #438883;
-                opacity: root.parsed_budget > 0 ? 1.0 : 0.5;
+                opacity: root.parsed_budget >= 0 ? 1.0 : 0.5;
 
                 Text {
                     text: "Save";
@@ -161,7 +173,7 @@ export component SetBudgetPage {
                 }
 
                 TouchArea {
-                    enabled: root.parsed_budget > 0;
+                    enabled: root.parsed_budget >= 0;
                     clicked => root.save_clicked();
                 }
             }

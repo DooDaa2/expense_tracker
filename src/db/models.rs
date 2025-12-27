@@ -58,7 +58,7 @@ pub struct Expense {
 }
 
 #[derive(Debug, Clone)]
-
+#[allow(dead_code)]
 pub struct User {
     pub id: Option<i32>,
     pub username: String,
@@ -66,7 +66,7 @@ pub struct User {
     pub password_hash: String,
 }
 
-
+#[allow(dead_code)]
 pub struct Finance {
     pub user_id: i32,
     pub balance: f64,

@@ -41,7 +41,7 @@ pub fn wire_ui(
     let app_service = app_service.clone();
     let app_state = app_state.clone();
 
-    move |username: slint::SharedString, password: slint::SharedString| {
+    move |username: SharedString, password: SharedString| {
         if let Some(ui) = ui.upgrade() {
             match app_service.login(&username, &password) {
                 Ok(user_id) => {
@@ -126,6 +126,51 @@ pub fn wire_ui(
         }
     }
 });
+
+ui.on_add_balance({
+    let ui = ui.as_weak();
+    move || {
+        if let Some(ui) = ui.upgrade() {
+            ui.set_amount("".into());
+            ui.set_add_balance_error("".into());
+            ui.set_parsed_amount(-1.0);
+
+            ui.set_current_page(Page::AddBalance);
+        }
+    }
+});
+
+ui.on_send_balance({
+    let ui = ui.as_weak();
+    move || {
+        if let Some(ui) = ui.upgrade() {
+            ui.set_new_budget("".into());
+            ui.set_set_budget_error("".into());
+            ui.set_parsed_budget(-1.0);
+
+            ui.set_current_page(Page::SetBudget);
+        }
+    }
+});
+
+ui.on_set_budget_back({
+    let ui = ui.as_weak();
+    move || {
+        if let Some(ui) = ui.upgrade() {
+            ui.set_current_page(Page::Home);
+        }
+    }
+});
+
+ui.on_add_balance_back({
+    let ui = ui.as_weak();
+    move || {
+        if let Some(ui) = ui.upgrade() {
+            ui.set_current_page(Page::Home);
+        }
+    }
+});
+
 
 ui.on_add_balance_save_clicked({
     let ui = ui.as_weak();

@@ -60,7 +60,7 @@ impl UserService {
 
 pub fn register(
     &self,
-    username: &str,
+    username: &str, 
     email: &str,
     password: &str,
 ) -> Result<(), AuthError> {

@@ -60,6 +60,10 @@ impl FinanceDB {
     pub fn budget_left(&self, user_id: i32) -> Result<f64> {
         let budget: f64 = self.get_budget(user_id)?;
 
+        if budget <= 0.0 {
+            return Ok(0.0);
+        }
+
         let month_start = Self::start_of_current_month();
 
         let spent: f64 = self.conn.query_row(

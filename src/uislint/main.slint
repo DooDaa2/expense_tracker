@@ -123,9 +123,6 @@ export component AppWindow inherits Window {
     in-out property <string> extract_error_message;
     in-out property <string> extract_success_message;
 
-
-
-
     in-out property <string> details_category;
     in-out property <string> details_amount;
     in-out property <string> details_date;
@@ -160,6 +157,10 @@ export component AppWindow inherits Window {
     callback expense_amount_changed(string);
     callback see_all_clicked();
     callback logout_clicked();
+    callback add_balance();
+    callback send_balance();
+    callback set_budget_back();
+    callback add_balance_back();
 
     Rectangle {
         background: white;
@@ -214,14 +215,10 @@ HomePage {
     total_balance_text: root.total_balance_text;
     left_budget_text: root.left_budget_text;
     expenses_text: root.expenses_text;
+    
+    add_balance => root.add_balance();
+    send_balance => root.send_balance();
 
-    add_balance => {
-        root.current_page = Page.AddBalance;
-    }
-
-    send_balance => {
-        root.current_page = Page.SetBudget;
-    }
 
     transaction_clicked(expense_id) => {
         root.transaction_clicked(expense_id);
@@ -260,6 +257,8 @@ AddBalancePage {
     current_balance: root.total_balance;
     current_balance_text: root.total_balance_text;
 
+    back_clicked => root.add_balance_back();
+
     amount_changed(text) => {
         root.amount_changed(text);
     }
@@ -268,9 +267,6 @@ AddBalancePage {
         root.add_balance_save_clicked();
     }
 
-    back_clicked => {
-        root.current_page = Page.Home;
-    }
 
     set_amount_and_parse(value) => {
         root.amount = value;
@@ -292,6 +288,9 @@ SetBudgetPage {
     current_budget_text: root.budget_text;
     left_budget_text: root.left_budget_text;
 
+    back_clicked => root.set_budget_back();
+
+
     
     budget_changed(text) => {
         root.budget_changed(text);
@@ -301,9 +300,6 @@ SetBudgetPage {
         root.set_budget_save_clicked();
     }
 
-    back_clicked => {
-        root.current_page = Page.Home;
-    }
 
 
 }
