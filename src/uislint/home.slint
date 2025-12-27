@@ -1,13 +1,5 @@
 import { ScrollView } from "std-widgets.slint";
-
-
-struct HomeTransaction {
-    id: int,
-    title: string,
-    date: string,
-    amount: string,
-    positive: bool,
-}
+import { HomeTransaction } from "models.slint";
 
 component TransactionItem {
     in property <int> expense_id;
@@ -57,34 +49,10 @@ component TransactionItem {
     }
 }
 
-component ActionButton {
-    in property <string> text;
-    callback clicked();
-
-    Rectangle {
-        width: 70px;
-        height: 32px;
-        border-radius: 16px;
-        background: #ffffff;
-
-        Text {
-            text: root.text;
-            color: #2F7E79;
-            font-size: 12px;
-            font-weight: 600;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-        }
-
-        TouchArea {
-            clicked => { root.clicked(); }
-        }
-    }
-}
 
 export component HomePage {
-    in-out property <bool> show_balance_menu: false;
 
+    in-out property <bool> show_balance_menu: false;
     in property <[HomeTransaction]> transactions;
     in property <string> user_name;
     in property <float> total_balance;
@@ -94,7 +62,6 @@ export component HomePage {
     in property <string> expenses_text;
     in property <string> left_budget_text;
 
-
     callback transaction_clicked(int);
     callback add_balance();
     callback send_balance();
@@ -103,7 +70,7 @@ export component HomePage {
     Rectangle {
         width: 414px;
         height: 896px;
-        background: white;
+        background: #ffffff;
 
         VerticalLayout {
             spacing: 0px;
@@ -130,7 +97,6 @@ export component HomePage {
 
                     Text {
                         text: root.user_name;
-                        padding-bottom: 10px;
                         color: white;
                         font-size: 22px;
                         font-weight: 600;
@@ -144,10 +110,17 @@ export component HomePage {
                     padding-bottom: 50px;
 
                     Rectangle {
-                        padding-top: 8px;
-                        padding-bottom: 30px;
                         height: 150px;
                         background: white;
+
+                        Rectangle {
+                            x: 22px;
+                            y: 14px;
+                            width: parent.width - 40px;
+                            height: 150px;
+                            border-radius: 20px;
+                            background: #00000018; 
+                        }
 
                         Rectangle {
                             x: 20px;
@@ -156,6 +129,8 @@ export component HomePage {
                             height: 150px;
                             border-radius: 20px;
                             background: #2F7E79;
+                            opacity: 0.85;
+
 
                             Text {
                                 text: "...";
@@ -302,6 +277,7 @@ export component HomePage {
 
                         padding-top: 30px;
                         
+                        
                         alignment: space-between;
 
                         Text {
@@ -323,7 +299,7 @@ export component HomePage {
                     }
 
                     VerticalLayout {
-                        padding-top: 20px;
+                        padding-top: 10px;
                         padding-left: 20px;
                         padding-right: 20px;
                         padding-bottom: 12px;

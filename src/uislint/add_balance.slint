@@ -24,6 +24,18 @@ export component AddBalancePage {
     VerticalLayout {
         padding: 24px;
         padding-top: 100px;
+
+        Text {
+            text: "< Back";
+            color: #438883;
+            font-size: 14px;
+            height: 30px;
+
+            TouchArea {
+                clicked => root.back_clicked();
+            }
+        }
+
         
 
         Text {
@@ -67,7 +79,7 @@ export component AddBalancePage {
             
             height: 50px;
             border-radius: 6px;
-            background: #e0e0e0;
+            background: #a3a3a3;
 
             LineEdit {
                 width: parent.width;

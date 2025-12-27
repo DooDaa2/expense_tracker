@@ -31,34 +31,6 @@ component PeriodButton {
 }
 
 
-component ToggleButton {
-    in property <string> text;
-    in property <bool> active;
-    callback clicked();
-
-    Rectangle {
-        height: 40px;
-        border-radius: 20px;
-        background: active ? #438883 : #e0e0e0;
-
-        Text {
-            text: root.text;
-            color: active ? white : #000;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        TouchArea {
-            clicked => {
-                root.clicked();
-            }
-        }
-    }
-}
-
-
 component StatItem {
     in property <string> title;
     in property <string> amount;
