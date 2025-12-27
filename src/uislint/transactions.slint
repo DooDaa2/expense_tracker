@@ -94,11 +94,13 @@ export component TransactionsPage {
             ScrollView {
                 VerticalLayout {
                     padding: 16px;
-                    spacing: 10px;
+                    spacing: 32px;
                     padding-bottom: 60px;
+                
 
                     for t in root.transactions : TransactionRow {
                         tx: t;
+                        height: 40px;
                         clicked(id) => root.back_clicked(id);
                     }
 
