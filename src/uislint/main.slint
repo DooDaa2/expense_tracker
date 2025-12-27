@@ -123,6 +123,12 @@ export component AppWindow inherits Window {
     in-out property <string> extract_error_message;
     in-out property <string> extract_success_message;
 
+    in-out property <bool> remember_me;
+
+
+
+
+
     in-out property <string> details_category;
     in-out property <string> details_amount;
     in-out property <string> details_date;
@@ -176,15 +182,20 @@ export component AppWindow inherits Window {
 
                 background: white;
 
-                LoginPage {
-                    visible: root.current_page == Page.Login;
-                    error_message <=> root.login_error;
+            LoginPage {
+                visible: root.current_page == Page.Login;
 
-                    login_clicked(username, password) => {
-                        root.login_clicked(username, password);
-                    }
-                    signup_clicked => { root.signup_clicked(); }
+                username <=> root.signup_username; 
+                remember_me <=> root.remember_me;
+
+                error_message <=> root.login_error;
+
+                login_clicked(username, password) => {
+                    root.login_clicked(username, password);
                 }
+                signup_clicked => { root.signup_clicked(); }
+            }
+
 
 SignupPage {
     visible: root.current_page == Page.Signup;

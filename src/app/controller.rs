@@ -5,6 +5,10 @@ use slint::VecModel;
 use std::rc::Rc;
 use chrono::{Datelike, Local};
 
+use std::fs;
+use std::path::Path;
+const SESSION_FILE: &str = "session.txt";
+
 
 
 
@@ -26,7 +30,26 @@ use crate::{
     Page,
     HomeTransaction,
     StatItemModel,
+    
 };
+
+fn save_session(user_id: i32) {
+    let _ = fs::write(SESSION_FILE, user_id.to_string());
+}
+
+fn load_session() -> Option<i32> {
+    if !Path::new(SESSION_FILE).exists() {
+        return None;
+    }
+
+    fs::read_to_string(SESSION_FILE)
+        .ok()
+        .and_then(|s| s.trim().parse::<i32>().ok())
+}
+
+fn clear_session() {
+    let _ = fs::remove_file(SESSION_FILE);
+}
 
 
 use slint::{ModelRc, SharedString};
@@ -48,11 +71,15 @@ pub fn wire_ui(
                     ui.set_login_error("".into());
 
                     app_state.lock().unwrap().current_user_id = Some(user_id);
+                        if ui.get_remember_me() {
+                                save_session(user_id);
+                            }
 
                 if let Ok(Some(user)) = app_service.user_service.get_user(user_id) {
                     ui.set_user_name(user.username.clone().into()); 
                     ui.set_profile_name(user.username.clone().into());
                     ui.set_profile_username(format!("@{}", user.username).into());
+                    
                 }
 
 
@@ -650,7 +677,7 @@ ui.on_logout_clicked({
     move || {
         if let Some(ui) = ui.upgrade() {
             app_state.lock().unwrap().current_user_id = None;
-
+            clear_session();
             ui.set_user_name("".into());
             ui.set_profile_name("".into());
             ui.set_profile_username("".into());
@@ -664,6 +691,19 @@ ui.on_logout_clicked({
     }
 });
 
+           
+            if let Some(user_id) = load_session() {
+                app_state.lock().unwrap().current_user_id = Some(user_id);
+
+                if let Ok(Some(user)) = app_service.user_service.get_user(user_id) {
+                    ui.set_user_name(user.username.clone().into());
+                    ui.set_profile_name(user.username.clone().into());
+                    ui.set_profile_username(format!("@{}", user.username).into());
+                }
+
+                ui.set_current_page(Page::Home);
+                load_home_data(ui, &app_service, user_id);
+            }
 
 
 
