@@ -27,7 +27,7 @@ callback signup_clicked();
                 text: "Log In";
                 font-size: 32px;
                 font-weight: 700;
-                color: #438883;
+                color: #124559;
             }
 
             Text {
@@ -96,8 +96,8 @@ callback signup_clicked();
 
                 background: @linear-gradient(
                     180deg,
-                    #69AEA9 0%,
-                    #3F8782 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 Button {
@@ -115,6 +115,7 @@ callback signup_clicked();
 
             HorizontalLayout {
                 spacing: 6px;
+                alignment: center;
 
                 Text {
                     text: "Don’t have an account?";
@@ -126,7 +127,7 @@ callback signup_clicked();
                     text: "Sign In";
                     font-size: 14px;
                     font-weight: 600;
-                    color: #438883;
+                    color: #598392;
 
                     TouchArea {
                         clicked => root.signup_clicked();

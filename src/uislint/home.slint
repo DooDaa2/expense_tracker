@@ -39,7 +39,7 @@ component TransactionItem {
                 text: root.amount;
                 font-size: 15px;
                 font-weight: 600;
-                color: root.positive ? #25A969 : #F95B51;
+                color: root.positive ? #6a994e : #bc4749;
             }
         }
 
@@ -79,8 +79,8 @@ export component HomePage {
                 height: 150px;
                 background: @linear-gradient(
                     180deg,
-                    #438883 0%,
-                    #2F7E79 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 VerticalLayout {
@@ -128,7 +128,12 @@ export component HomePage {
                             width: parent.width - 40px;
                             height: 150px;
                             border-radius: 20px;
-                            background: #2F7E79;
+
+                            background: @linear-gradient(
+                                140deg,
+                                #3a7387 15%,
+                                #124559 100%
+                            );
                             opacity: 0.85;
 
 
@@ -220,7 +225,7 @@ export component HomePage {
                                 Text {
                                     text: "Total Balance";
                                     color: #cfe9e7;
-                                    font-size: 12px;
+                                    font-size: 14px;
                                 }
 
                                 Text {
@@ -239,7 +244,7 @@ export component HomePage {
                                         Text {
                                             text: "Left in budget";
                                             color: #cfe9e7;
-                                            font-size: 10px;
+                                            font-size: 12px;
                                         }
 
                                         Text {
@@ -256,7 +261,7 @@ export component HomePage {
                                         Text {
                                             text: "Expenses";
                                             color: #cfe9e7;
-                                            font-size: 10px;
+                                            font-size: 12px;
                                         }
 
                                         Text {
@@ -291,7 +296,7 @@ export component HomePage {
                         Text {
                             text: "See all";
                             font-size: 14px;
-                            color: #438883;
+                            color: #598392;
                             TouchArea {
                                 clicked => root.see_all_clicked();
                             }

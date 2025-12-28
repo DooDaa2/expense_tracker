@@ -11,7 +11,7 @@ component PeriodButton {
     Rectangle {
         height: 36px;
         border-radius: 18px;
-        background: selected ? #438883 : #e0e0e0;
+        background: selected ? #598392 : #e0e0e0;
 
         Text {
             text: root.text;
@@ -53,7 +53,7 @@ component StatItem {
             Text {
                 text: root.amount;
                 font-size: 16px;
-                color: #F95B51;
+                color: #BC4749;
             }
         }
     }
@@ -89,8 +89,8 @@ callback load_statistics();
                 height: 160px;
                 background: @linear-gradient(
                     180deg,
-                    #438883 0%,
-                    #2F7E79 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 VerticalLayout {
@@ -166,13 +166,12 @@ for s in root.category_stats : Rectangle {
     border-radius: 8px;
     background: #dfeeee;
 
-    // ---- BAR (FORCED LEFT → RIGHT) ----
     Rectangle {
         x: 0;
         y: 0;
         height: parent.height;
         width: max(parent.width * s.percent, 24px);
-        background: #438883;
+        background: #598392;
         border-radius: 8px;
     }
 
@@ -185,14 +184,14 @@ for s in root.category_stats : Rectangle {
             text: s.title;
             font-size: 13px;
             font-weight: 600;
-            color: #1f3f3d;
+            color: #01161E;
         }
 
         Text {
             text: s.amount;
             font-size: 13px;
             font-weight: 600;
-            color: #1f3f3d;
+            color: #01161E;
         }
     }
 }

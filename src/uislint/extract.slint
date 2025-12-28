@@ -2,7 +2,6 @@ import { LineEdit, Button } from "std-widgets.slint";
 
 export component ExtractPage {
 
-    // ===== State =====
     in-out property <bool> is_monthly: true;
     in-out property <string> month_input;
     in-out property <string> year_input;
@@ -10,7 +9,6 @@ export component ExtractPage {
     in-out property <string> success_message;
 
 
-    // ===== Button enabled rule (NO parsing) =====
     in property <bool> can_extract:
         root.year_input != "" && (!root.is_monthly || root.month_input != "");
 
@@ -29,8 +27,8 @@ export component ExtractPage {
                 height: 180px;
                 background: @linear-gradient(
                     180deg,
-                    #438883 0%,
-                    #2F7E79 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 VerticalLayout {
@@ -95,7 +93,7 @@ export component ExtractPage {
                                     width: 18px;
                                     height: 18px;
                                     border-radius: 9px;
-                                    background: root.is_monthly ? #438883 : #bbb;
+                                    background: root.is_monthly ? #598392 : #bbb;
                                 }
 
                                 Text {
@@ -126,7 +124,7 @@ export component ExtractPage {
                                     width: 18px;
                                     height: 18px;
                                     border-radius: 9px;
-                                    background: !root.is_monthly ? #438883 : #bbb;
+                                    background: !root.is_monthly ? #598392 : #bbb;
                                 }
 
                                 Text {
@@ -173,7 +171,6 @@ export component ExtractPage {
                         }
                     }
 
-                    // ===== YEAR (Always shown – ONLY ONCE) =====
                     VerticalLayout {
                         spacing: 6px;
 
@@ -199,7 +196,6 @@ export component ExtractPage {
                         }
                     }
 
-                    // ===== Error =====
                     if (root.error_message != "") : Text {
                         text: root.error_message;
                         color: #F95B51;
@@ -207,22 +203,20 @@ export component ExtractPage {
                         height: 16px;
                     }
 
-                    // ===== Success =====
                     if (root.success_message != "") : Text {
                         text: root.success_message;
-                        color: #25A969;
+                        color: #598392;
                         font-size: 13px;
                         height: 16px;
                     }
 
                     Text { height: 60px; }
 
-                    // ===== Extract Button =====
                     Rectangle {
                         height: 52px;
                         border-radius: 40px;
                         background: root.can_extract
-                            ? @linear-gradient(180deg, #69AEA9 0%, #3F8782 100%)
+                            ? @linear-gradient(180deg, #3a7387 0%, #124559 50%)    
                             : #b1aeae;
 
                         Button {

@@ -59,8 +59,8 @@ export component ProfilePage {
                 height: 180px;
                 background: @linear-gradient(
                     180deg,
-                    #438883 0%,
-                    #2F7E79 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 VerticalLayout {
@@ -131,6 +131,7 @@ export component ProfilePage {
             VerticalLayout {
                 spacing: 15px;
                 height: 300px;
+                padding: 16px;
                 ProfileItem { text: "Invite Friends"; clicked => root.invite_clicked(); }
                 ProfileItem { text: "Account info"; clicked => root.account_info_clicked(); }
                 ProfileItem { text: "Privacy"; clicked => root.privacy_clicked(); }
@@ -139,8 +140,10 @@ export component ProfilePage {
 
                  Rectangle {
                 height: 52px;
+                width: parent.width - 32px;
+                x: 16px;
                 border-radius: 26px;
-                background: #F95B51;
+                background: #bc4749;
 
                 Text {
                     text: "Logout";

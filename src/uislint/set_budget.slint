@@ -100,7 +100,7 @@ export component SetBudgetPage {
                 Rectangle {
                     x: 0;
                     height: parent.height;
-                    width: parent.width * (root.budget_percentage_used / 100);
+                    width: parent.width * (min(root.budget_percentage_used, 100) / 100);
                     border-radius: 6px;
                     background: root.budget_percentage_used < 50
                         ? #25A969
@@ -133,7 +133,7 @@ export component SetBudgetPage {
                 placeholder-text: "New budget";
 
                 edited(text) => {
-                    root.budget_changed(text);
+                    root.budget_changed(self.text);
                 }
             }
 
@@ -160,7 +160,7 @@ export component SetBudgetPage {
             Rectangle {
                 height: 52px;
                 border-radius: 40px;
-                background: #438883;
+                background: @linear-gradient(180deg, #3a7387 0%, #124559 50%);
                 opacity: root.parsed_budget >= 0 ? 1.0 : 0.5;
 
                 Text {

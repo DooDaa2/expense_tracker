@@ -27,7 +27,7 @@ export component AddBalancePage {
 
         Text {
             text: "< Back";
-            color: #438883;
+            color: #124559;
             font-size: 14px;
             height: 30px;
 
@@ -43,7 +43,7 @@ export component AddBalancePage {
             height: 80px;
             font-size: 24px;
             font-weight: 600;
-            color: #438883;
+            color: #124559;
         }
 
         Text {
@@ -88,7 +88,7 @@ export component AddBalancePage {
                 placeholder-text: "Enter amount to add";
 
                 edited(text) => {
-                    root.amount_changed(text);
+                    root.amount_changed(self.text);
                 }
             }
         }
@@ -102,11 +102,11 @@ export component AddBalancePage {
         width: 80px;
         height: 32px;
         border-radius: 16px;
-        background: #e6f2f1;
+        background: #5983927b;
 
         Text {
             text: "+100";
-            color: #438883;
+            color: #124559;
             horizontal-alignment: center;
             vertical-alignment: center;
             font-size: 13px;
@@ -122,11 +122,11 @@ export component AddBalancePage {
             width: 80px;
             height: 32px;
             border-radius: 16px;
-            background: #e6f2f1;
+            background: #5983927b;
 
             Text {
                 text: "+500";
-                color: #438883;
+                color: #124559;
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 font-size: 13px;
@@ -142,11 +142,11 @@ export component AddBalancePage {
             width: 80px;
             height: 32px;
             border-radius: 16px;
-            background: #e6f2f1;
+            background: #5983927b;
 
             Text {
                 text: "+1000";
-                color: #438883;
+                color: #124559;
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 font-size: 13px;
@@ -161,11 +161,11 @@ export component AddBalancePage {
             width: 80px;
             height: 32px;
             border-radius: 16px;
-            background: #e6f2f1;
+            background: #5983927b;
 
             Text {
                 text: "+1500";
-                color: #438883;
+                color: #124559;
                 horizontal-alignment: center;
                 vertical-alignment: center;
                 font-size: 13px;
@@ -187,7 +187,7 @@ export component AddBalancePage {
             text: "New balance will be: $ "
                 + (root.current_balance + root.parsed_amount);
             font-size: 14px;
-            color: #438883;
+            color: #598392;
             height: 30px;
         }
 
@@ -206,7 +206,7 @@ export component AddBalancePage {
         Rectangle {
         height: 52px;
         border-radius: 40px;
-        background: #438883;
+        background: @linear-gradient(180deg, #3a7387 0%, #124559 50%);
         opacity: root.parsed_amount > 0 ? 1.0 : 0.5;
 
         Text {

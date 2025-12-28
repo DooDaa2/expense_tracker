@@ -261,6 +261,8 @@ ui.on_add_expense_clicked({
             ui.set_name("".into());
             ui.set_amount("".into());
             ui.set_description("".into());
+            ui.set_expense_amount("".into());
+            ui.set_add_expense_error("".into());
 
             ui.set_current_page(Page::AddExpense);
         }
