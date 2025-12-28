@@ -68,7 +68,6 @@ pub fn wire_ui(
         if let Some(ui) = ui.upgrade() {
             match app_service.login(&username, &password) {
                 Ok(user_id) => {
-                    ui.set_login_error("".into());
 
                     app_state.lock().unwrap().current_user_id = Some(user_id);
                         if ui.get_remember_me() {
@@ -110,6 +109,16 @@ pub fn wire_ui(
         let ui = ui.as_weak();
         move || {
             if let Some(ui) = ui.upgrade() {
+                ui.set_signup_username("".into());
+                ui.set_signup_email("".into());
+                ui.set_signup_password("".into());
+                ui.set_signup_confirm_password("".into());
+                ui.set_signup_error("".into());
+
+                ui.set_login_error("".into());
+                ui.set_login_username("".into());
+                ui.set_login_password("".into());
+                ui.set_remember_me(false);
                 ui.set_current_page(Page::Login);
             }
         }
@@ -458,14 +467,12 @@ ui.on_extract_clicked({
             None => return,
         };
 
-        // Clear old messages
         ui.set_extract_error_message("".into());
         ui.set_extract_success_message("".into());
 
         let username = ui.get_user_name().to_string();
 
         if ui.get_extract_is_monthly() {
-            // -------- MONTHLY --------
             let month: i32 = match ui.get_extract_month().parse() {
                 Ok(m) if (1..=12).contains(&m) => m,
                 _ => {
@@ -502,7 +509,6 @@ match app_service.get_monthly_report_raw(user_id, month, year) {
 
 
         } else {
-            // -------- YEARLY --------
             let year: i32 = match ui.get_extract_year().parse() {
                 Ok(y) => y,
                 _ => {
@@ -593,7 +599,6 @@ ui.on_load_statistics({
             None => return,
         };
 
-        // Clear old data
         ui.set_stats_category_stats(ModelRc::default());
         ui.set_stats_top_spending(ModelRc::default());
 
@@ -614,7 +619,6 @@ ui.on_load_statistics({
         };
 
 
-        // ---------- FILTER OUT INCOME ----------
         let expenses: Vec<_> = expenses
             .into_iter()
             .filter(|e| e.category != Category::Income)
@@ -624,7 +628,6 @@ ui.on_load_statistics({
             return;
         }
 
-        // ---------- CATEGORY AGGREGATION ----------
         let mut totals: HashMap<String, f64> = HashMap::new();
         let mut grand_total = 0.0;
 
@@ -633,7 +636,6 @@ ui.on_load_statistics({
             grand_total += e.amount;
         }
 
-        // ---------- BUILD CHART MODELS ----------
         let mut category_models: Vec<StatItemModel> = totals
             .into_iter()
             .map(|(cat, total)| StatItemModel {
@@ -654,7 +656,6 @@ ui.on_load_statistics({
             ModelRc::from(Rc::new(VecModel::from(category_models)))
         );
 
-        // ---------- TOP SPENDING ----------
         if let Ok(top) = app_service.get_top_spending(user_id) {
             let top_models: Vec<StatItemModel> = top
                 .into_iter()

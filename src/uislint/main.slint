@@ -73,6 +73,8 @@ export component AppWindow inherits Window {
     in-out property <string> login_error;
     in-out property <string> signup_error;
     in-out property <string> user_name;
+    in-out property <string> login_username;
+    in-out property <string> login_password;
 
 
     in-out property <bool> stats_is_monthly: true;
@@ -124,10 +126,6 @@ export component AppWindow inherits Window {
     in-out property <string> extract_success_message;
 
     in-out property <bool> remember_me;
-
-
-
-
 
     in-out property <string> details_category;
     in-out property <string> details_amount;
@@ -185,7 +183,8 @@ export component AppWindow inherits Window {
             LoginPage {
                 visible: root.current_page == Page.Login;
 
-                username <=> root.signup_username; 
+                username <=> root.login_username; 
+                password <=> root.login_password;
                 remember_me <=> root.remember_me;
 
                 error_message <=> root.login_error;

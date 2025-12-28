@@ -5,6 +5,7 @@ use chrono::{DateTime, Local, Utc};
 use std::sync::Arc;
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct ExpenseDTO {
     pub id: Option<i32>,
     pub user_id: i32,
@@ -43,7 +44,6 @@ pub enum ExpenseError {
     InvalidAmount,
     InsufficientFunds,
     DatabaseError(String),
-    NotFound,
 }
 
 impl std::fmt::Display for ExpenseError {
@@ -52,7 +52,6 @@ impl std::fmt::Display for ExpenseError {
             ExpenseError::InvalidAmount => write!(f, "Invalid amount"),
             ExpenseError::InsufficientFunds => write!(f, "Insufficient funds"),
             ExpenseError::DatabaseError(msg) => write!(f, "Database error: {}", msg),
-            ExpenseError::NotFound => write!(f, "Expense not found"),
         }
     }
 }
@@ -64,6 +63,8 @@ pub struct ExpenseService {
     finance_db: Arc<FinanceDB>,
 }
 
+
+#[allow(dead_code)]
 impl ExpenseService {
     pub fn new(expense_db: Arc<ExpenseDB>, finance_db: Arc<FinanceDB>) -> Self {
         Self { expense_db, finance_db }

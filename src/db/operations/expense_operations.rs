@@ -8,6 +8,7 @@ pub struct ExpenseDB {
     pub conn: Arc<Connection>,
 }
 
+#[allow(dead_code)]
 impl ExpenseDB {
 
     pub fn add_expense(&self, expense: &Expense) -> Result<()> {

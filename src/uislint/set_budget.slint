@@ -28,7 +28,7 @@ export component SetBudgetPage {
 
             Text {
                 text: "< Back";
-                color: #438883;
+                color: #124559;
                 font-size: 14px;
                 height: 30px;
 
@@ -43,7 +43,7 @@ export component SetBudgetPage {
                 height: 80px;
                 font-size: 24px;
                 font-weight: 600;
-                color: #438883;
+                color: #124559;
             }
 
             Text {
@@ -143,18 +143,19 @@ export component SetBudgetPage {
             if root.error != "" : Text {
                 text: root.error;
                 color: #F95B51;
-                height: 20px;
+                height: 14px;
                 font-size: 12px;
             }
 
             if root.parsed_budget >= 0 : Text {
                 text: "New budget will be: $ " + root.parsed_budget;
                 font-size: 14px;
+                height: 14px;
                 color: #438883;
             }
 
             Text{
-                height: 130px;
+                height: 100px;
             }
 
             Rectangle {

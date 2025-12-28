@@ -15,6 +15,7 @@ pub struct AppService {
     pub finance_service: FinanceService,
 }
 
+#[allow(dead_code)]
 impl AppService {
     pub fn new(conn: Arc<Connection>) -> Self {
         let user_db = Arc::new(UserDB { conn: Arc::clone(&conn) });

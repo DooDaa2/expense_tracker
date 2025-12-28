@@ -1,3 +1,4 @@
+#![allow(deprecated)]
 slint::slint! {
     import { AppWindow } from "uislint/main.slint";
 }
