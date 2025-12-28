@@ -1,9 +1,8 @@
 import { Button } from "std-widgets.slint";
+import { StatItemModel } from "models.slint";
 
-//
-// =====================
-// PERIOD BUTTON
-// =====================
+
+
 component PeriodButton {
     in property <string> text;
     in property <bool> selected;
@@ -12,7 +11,7 @@ component PeriodButton {
     Rectangle {
         height: 36px;
         border-radius: 18px;
-        background: selected ? #438883 : #e0e0e0;
+        background: selected ? #598392 : #e0e0e0;
 
         Text {
             text: root.text;
@@ -31,41 +30,7 @@ component PeriodButton {
     }
 }
 
-//
-// =====================
-// TOGGLE BUTTON
-// =====================
-component ToggleButton {
-    in property <string> text;
-    in property <bool> active;
-    callback clicked();
 
-    Rectangle {
-        height: 40px;
-        border-radius: 20px;
-        background: active ? #438883 : #e0e0e0;
-
-        Text {
-            text: root.text;
-            color: active ? white : #000;
-            horizontal-alignment: center;
-            vertical-alignment: center;
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        TouchArea {
-            clicked => {
-                root.clicked();
-            }
-        }
-    }
-}
-
-//
-// =====================
-// STAT ITEM
-// =====================
 component StatItem {
     in property <string> title;
     in property <string> amount;
@@ -88,20 +53,26 @@ component StatItem {
             Text {
                 text: root.amount;
                 font-size: 16px;
-                color: #F95B51;
+                color: #BC4749;
             }
         }
     }
 }
 
-//
-// =====================
-// STATISTICS PAGE
-// =====================
-export component StatisticsPage {
 
-    // ---- STATE ----
-    in-out property <int> selected_period: 0; // 0=Day,1=Week,2=Month,3=Year
+export component StatisticsPage {
+    
+
+in-out property <[StatItemModel]> category_stats;
+in-out property <[StatItemModel]> top_spending;
+
+callback load_statistics();
+
+    in-out property <string> month_input;
+    in-out property <string> year_input;
+
+    in-out property <bool> is_monthly: true;
+
     in-out property <bool> show_expense: true;
 
     callback back_clicked();
@@ -114,13 +85,12 @@ export component StatisticsPage {
         VerticalLayout {
             spacing: 20px;
 
-            // ===== HEADER =====
             Rectangle {
                 height: 160px;
                 background: @linear-gradient(
                     180deg,
-                    #438883 0%,
-                    #2F7E79 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 VerticalLayout {
@@ -157,7 +127,6 @@ export component StatisticsPage {
                 }
             }
 
-            // ===== PERIOD SELECT =====
             HorizontalLayout {
                 height: 45px;
                 padding: 20px;
@@ -165,36 +134,72 @@ export component StatisticsPage {
 
                 PeriodButton {
                     text: "Month";
-                    selected: root.selected_period == 2;
+                 selected: root.is_monthly;
                     clicked => {
-                        root.selected_period = 2;
+                        root.is_monthly = true;
+                        root.load_statistics();
                     }
                 }
 
                 PeriodButton {
                     text: "Year";
-                    selected: root.selected_period == 3;
+                    selected: !root.is_monthly;
                     clicked => {
-                        root.selected_period = 3;
+                        root.is_monthly = false;
+                        root.load_statistics();
                     }
+
                 }
             }
 
-            // ===== CHART PLACEHOLDER =====
-            Rectangle {
-                height: 200px;
-                border-radius: 16px;
-                background: #eef6f5;
+                Rectangle {
+    height: 220px;
+    border-radius: 16px;
+    background: #eef6f5;
 
-                Text {
-                    text: "Chart goes here";
-                    color: #666;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                }
-            }
+    VerticalLayout {
+        padding: 12px;
+        spacing: 10px;
 
-            // ===== TOP SPENDING =====
+for s in root.category_stats : Rectangle {
+    height: 36px;
+    border-radius: 8px;
+    background: #dfeeee;
+
+    Rectangle {
+        x: 0;
+        y: 0;
+        height: parent.height;
+        width: max(parent.width * s.percent, 24px);
+        background: #598392;
+        border-radius: 8px;
+    }
+
+    HorizontalLayout {
+        padding: 8px;
+        alignment: space-between;
+
+        Text {
+            text: s.title;
+            font-size: 13px;
+            font-weight: 600;
+            color: #01161E;
+        }
+
+        Text {
+            text: s.amount;
+            font-size: 13px;
+            font-weight: 600;
+            color: #01161E;
+        }
+    }
+}
+
+    }
+}
+
+
+
             VerticalLayout {
                 padding: 20px;
                 spacing: 10px;
@@ -207,11 +212,14 @@ export component StatisticsPage {
                     height: 50px;
                 }
 
-                StatItem { title: "Starbucks"; amount: "- $150.00";  height: 50px;}
-                StatItem { title: "Transfer"; amount: "- $85.00"; height: 50px; }
-                StatItem { title: "Youtube"; amount: "- $11.99"; height: 50px; }
-            
-            }
+                for item in root.top_spending : StatItem {
+                    title: item.title;
+                    amount: item.amount;
+                    height: 50px;
+                }
+
         }
+
     }
+}
 }

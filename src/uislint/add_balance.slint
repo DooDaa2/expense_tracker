@@ -1,0 +1,233 @@
+import { Button, LineEdit } from "std-widgets.slint";
+
+export component AddBalancePage {
+
+    in property <float> current_balance;
+    in property <float> parsed_amount;
+
+    in-out property <string> amount;
+    in-out property <string> error;
+
+    in-out property <string> current_balance_text;
+    
+
+    callback save_clicked();
+    callback back_clicked();
+    callback amount_changed(string);
+    callback set_amount_and_parse(string);
+
+   Rectangle {
+    width: 414px;
+    height: 896px;
+    background: white;
+
+    VerticalLayout {
+        padding: 24px;
+        padding-top: 100px;
+
+        Text {
+            text: "< Back";
+            color: #124559;
+            font-size: 14px;
+            height: 30px;
+
+            TouchArea {
+                clicked => root.back_clicked();
+            }
+        }
+
+        
+
+        Text {
+            text: "Add Balance";
+            height: 80px;
+            font-size: 24px;
+            font-weight: 600;
+            color: #124559;
+        }
+
+        Text {
+            text: "This amount will be added to your wallet balance.";
+            font-size: 13px;
+            color: #888;
+            height: 30px;
+        }
+
+
+        Text {
+            text: "Current balance:";
+            font-size: 17px;
+            font-weight: 700;
+            height: 30px;
+            color: #666;
+        }
+        Text {
+            text:  root.current_balance_text;
+            font-size: 17px;
+            height: 60px;
+            color: #666;
+        }
+
+        Text {
+            text: "Enter amount to add: ";
+            color: #666;
+            font-size: 17px;
+            font-weight: 700;
+            height: 30px;
+        }    
+        Rectangle {
+            
+            height: 50px;
+            border-radius: 6px;
+            background: #a3a3a3;
+
+            LineEdit {
+                width: parent.width;
+                height: parent.height;
+                text <=> root.amount;
+                placeholder-text: "Enter amount to add";
+
+                edited(text) => {
+                    root.amount_changed(self.text);
+                }
+            }
+        }
+
+        HorizontalLayout {
+    spacing: 12px;
+    height: 40px;
+        padding-top: 20px;
+
+    Rectangle {
+        width: 80px;
+        height: 32px;
+        border-radius: 16px;
+        background: #5983927b;
+
+        Text {
+            text: "+100";
+            color: #124559;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        TouchArea {
+            clicked => { root.set_amount_and_parse("100"); }
+        }
+    }
+
+        Rectangle {
+            width: 80px;
+            height: 32px;
+            border-radius: 16px;
+            background: #5983927b;
+
+            Text {
+                text: "+500";
+                color: #124559;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            TouchArea {
+                clicked => { root.set_amount_and_parse("500"); }
+            }
+        }
+
+        Rectangle {
+            width: 80px;
+            height: 32px;
+            border-radius: 16px;
+            background: #5983927b;
+
+            Text {
+                text: "+1000";
+                color: #124559;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            TouchArea {
+                clicked => { root.set_amount_and_parse("1000"); }
+            }
+        }
+        Rectangle {
+            width: 80px;
+            height: 32px;
+            border-radius: 16px;
+            background: #5983927b;
+
+            Text {
+                text: "+1500";
+                color: #124559;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                font-size: 13px;
+                font-weight: 600;
+            }
+
+            TouchArea {
+                clicked => { root.set_amount_and_parse("1500"); }
+            }
+        }
+    }
+
+    Text {
+        height: 30px;
+    }
+
+
+        if root.parsed_amount > 0 : Text {
+            text: "New balance will be: $ "
+                + (root.current_balance + root.parsed_amount);
+            font-size: 14px;
+            color: #598392;
+            height: 30px;
+        }
+
+
+
+        if root.error != "" : Text {
+            text: root.error;
+            color: #F95B51;
+            font-size: 12px;
+        }
+
+        Text{
+            height: 200px;
+        }
+
+        Rectangle {
+        height: 52px;
+        border-radius: 40px;
+        background: @linear-gradient(180deg, #3a7387 0%, #124559 50%);
+        opacity: root.parsed_amount > 0 ? 1.0 : 0.5;
+
+        Text {
+            text: "Save";
+            color: white;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        TouchArea {
+            enabled: root.parsed_amount > 0;
+            clicked => root.save_clicked();
+        }
+    }
+
+
+        
+
+        }
+    }
+}
+

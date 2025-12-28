@@ -1,7 +1,4 @@
-//
-// =====================
-// PROFILE ITEM ROW
-// =====================
+
 component ProfileItem {
     in property <string> text;
     callback clicked();
@@ -34,14 +31,13 @@ component ProfileItem {
     }
 }
 
-//
-// =====================
-// PROFILE PAGE
-// =====================
+
 export component ProfilePage {
 
     in property <string> name: "Enjelin Morgeana";
     in property <string> username: "@enjelin_morgeana";
+
+    callback logout_clicked();
 
     callback back_clicked();
     callback invite_clicked();
@@ -59,27 +55,28 @@ export component ProfilePage {
         VerticalLayout {
             spacing: 16px;
 
-            // ===== HEADER =====
             Rectangle {
-                height: 240px;
+                height: 180px;
                 background: @linear-gradient(
                     180deg,
-                    #438883 0%,
-                    #2F7E79 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 VerticalLayout {
-                    padding: 24px;
-                    spacing: 12px;
+                    padding: 2px;
+                    spacing: 12px;  
 
                     HorizontalLayout {
                         alignment: space-between;
-                        padding-top: 90px;
+                        padding-top: 90px;      
+                    
 
                         Text {
                             text: "<";
                             color: white;
                             font-size: 24px;
+                            height: 24px;
 
                             TouchArea {
                                 clicked => root.back_clicked();
@@ -90,7 +87,8 @@ export component ProfilePage {
                             text: "Profile";
                             color: white;
                             font-size: 18px;
-                            font-weight: 600;
+                            font-weight: 600;   
+                            height: 24px;
                         }
 
                         Rectangle { width: 24px; }
@@ -98,9 +96,8 @@ export component ProfilePage {
                 }
             }
 
-            // ===== AVATAR =====
             Rectangle {
-                height: 120px;
+                height: 60px;
                 background: transparent;
 
                 Rectangle {
@@ -109,7 +106,8 @@ export component ProfilePage {
                     width: 120px;
                     height: 120px;
                     border-radius: 60px;
-                    background: #e0e0e0;
+                    background: #e0e0e0;    
+                    
 
                     Text {
                         text: "👤";
@@ -120,34 +118,49 @@ export component ProfilePage {
                 }
             }
 
-            // ===== NAME =====
             Text {
                 text: root.name;
                 font-size: 20px;
                 font-weight: 600;
                 horizontal-alignment: center;
-                color: #000;
+                color: #000;    
+                height: 24px;
             }
 
-            Text {
-                text: root.username;
-                font-size: 14px;
-                color: #438883;
-                horizontal-alignment: center;
-            }
 
-            // ===== OPTIONS LIST =====
             VerticalLayout {
-                padding: 24px;
-                spacing: 12px;
-
+                spacing: 15px;
+                height: 300px;
+                padding: 16px;
                 ProfileItem { text: "Invite Friends"; clicked => root.invite_clicked(); }
                 ProfileItem { text: "Account info"; clicked => root.account_info_clicked(); }
                 ProfileItem { text: "Privacy"; clicked => root.privacy_clicked(); }
-                ProfileItem { text: "Extract summary"; clicked => root.extract_summary_clicked(); }
                 ProfileItem { text: "Login and security"; clicked => root.security_clicked(); }
                 ProfileItem { text: "Data and privacy"; clicked => root.data_privacy_clicked(); }
+
+                 Rectangle {
+                height: 52px;
+                width: parent.width - 32px;
+                x: 16px;
+                border-radius: 26px;
+                background: #bc4749;
+
+                Text {
+                    text: "Logout";
+                    color: white;
+                    font-size: 16px;
+                    font-weight: 600;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+
+                TouchArea {
+                    clicked => root.logout_clicked();
+                }
             }
+            }
+                       
+
         }
     }
 }

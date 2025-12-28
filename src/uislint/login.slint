@@ -2,12 +2,16 @@ import { Button, CheckBox, LineEdit } from "std-widgets.slint";
 
 export component LoginPage {
 
-    in-out property <string> email;
-    in-out property <string> password;
-    in-out property <bool> remember_me;
+in-out property <string> username;
+in-out property <string> password;
+in-out property <string> error_message;
 
-    callback login_clicked();
-    callback signup_clicked();
+in-out property <bool> remember_me;
+
+callback login_clicked(string, string);
+callback signup_clicked();
+
+
 
     Rectangle {
         width: 414px;
@@ -19,17 +23,15 @@ export component LoginPage {
             spacing: 24px;
             alignment: start;
 
-            // ===== Title =====
             Text {
                 text: "Log In";
                 font-size: 32px;
                 font-weight: 700;
-                color: #438883;
+                color: #124559;
             }
 
-            // ===== Email =====
             Text {
-                text: "Email";
+                text: "Username";
                 font-size: 12px;
                 color: #2f2f2f;
             }
@@ -37,17 +39,17 @@ export component LoginPage {
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.email;
-                    placeholder-text: "example@gmail.com";
+                    text <=> root.username;
+                    placeholder-text: "ahmed12";
+                    
                 }
             }
 
-            // ===== Password =====
             Text {
                 text: "Password";
                 font-size: 12px;
@@ -57,22 +59,28 @@ export component LoginPage {
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.password;
+                    text <=> root.password;
                     placeholder-text: "********";
                 }
             }
 
-            // ===== Remember Me =====
+                if (root.error_message != "") : Text {
+                    text: root.error_message;
+                    color: #F95B51;
+                    font-size: 13px;
+                }
+
+
             HorizontalLayout {
                 spacing: 8px;
 
                 CheckBox {
-                    checked: root.remember_me;
+                    checked <=> root.remember_me;
                 }
 
                 Text {
@@ -82,15 +90,14 @@ export component LoginPage {
                 }
             }
 
-            // ===== Login Button =====
             Rectangle {
                 height: 52px;
                 border-radius: 40px;
 
                 background: @linear-gradient(
                     180deg,
-                    #69AEA9 0%,
-                    #3F8782 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 Button {
@@ -98,13 +105,17 @@ export component LoginPage {
                     height: parent.height;
                     text: "Log In";
 
-                    clicked => root.login_clicked();
+                    clicked => {
+                        root.error_message = "";
+                        root.login_clicked(root.username, root.password);
+                    }
+
                 }
             }
 
-            // ===== Footer =====
             HorizontalLayout {
                 spacing: 6px;
+                alignment: center;
 
                 Text {
                     text: "Don’t have an account?";
@@ -116,7 +127,7 @@ export component LoginPage {
                     text: "Sign In";
                     font-size: 14px;
                     font-weight: 600;
-                    color: #438883;
+                    color: #598392;
 
                     TouchArea {
                         clicked => root.signup_clicked();

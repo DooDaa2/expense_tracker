@@ -2,13 +2,13 @@ import { Button, CheckBox, LineEdit } from "std-widgets.slint";
 
 export component SignupPage {
 
-    // ---- State ----
+    in-out property <string> username;
     in-out property <string> email;
     in-out property <string> password;
     in-out property <string> confirm_password;
-    in-out property <bool> remember_me;
+    in-out property <string> error_message;
 
-    // ---- Events ----
+
     callback signup_clicked();
     callback login_clicked();
 
@@ -22,15 +22,32 @@ export component SignupPage {
             spacing: 22px;
             alignment: start;
 
-            // ===== Title =====
             Text {
                 text: "Sign Up";
                 font-size: 32px;
                 font-weight: 700;
-                color: #438883;
+                color: #124559;
             }
 
-            // ===== Email =====
+            Text {
+                text: "Username";
+                font-size: 12px;
+                color: #2f2f2f;
+            }
+
+            Rectangle {
+                height: 42px;
+                border-radius: 6px;
+                background: #a3a3a3;
+
+                LineEdit {
+                    width: parent.width;
+                    height: parent.height;
+                    text <=> root.username;
+                    placeholder-text: "johndoe";
+                }
+            }
+
             Text {
                 text: "Email";
                 font-size: 12px;
@@ -40,17 +57,16 @@ export component SignupPage {
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.email;
+                    text <=> root.email;
                     placeholder-text: "example@gmail.com";
                 }
             }
 
-            // ===== Password =====
             Text {
                 text: "Password";
                 font-size: 12px;
@@ -60,17 +76,16 @@ export component SignupPage {
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.password;
+                    text <=> root.password;
                     placeholder-text: "********";
                 }
             }
 
-            // ===== Confirm Password =====
             Text {
                 text: "Confirm Password";
                 font-size: 12px;
@@ -80,40 +95,33 @@ export component SignupPage {
             Rectangle {
                 height: 42px;
                 border-radius: 6px;
-                background: #e0e0e0;
+                background: #a3a3a3;
 
                 LineEdit {
                     width: parent.width;
                     height: parent.height;
-                    text: root.confirm_password;
+                    text <=> root.confirm_password;
                     placeholder-text: "********";
+                    
                 }
             }
-
-            // ===== Remember Me =====
-            HorizontalLayout {
-                spacing: 8px;
-
-                CheckBox {
-                    checked: root.remember_me;
-                }
-
-                Text {
-                    text: "Remember me";
-                    font-size: 13px;
-                    color: black;
-                }
+            if (root.error_message != "") : Text {
+                text: root.error_message;
+                color: #F95B51;
+                font-size: 13px;
+                wrap: word-wrap;
+                width: 400px;
             }
 
-            // ===== Sign Up Button =====
+
             Rectangle {
                 height: 52px;
                 border-radius: 40px;
 
                 background: @linear-gradient(
                     180deg,
-                    #69AEA9 0%,
-                    #3F8782 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 Button {
@@ -125,9 +133,9 @@ export component SignupPage {
                 }
             }
 
-            // ===== Footer =====
             HorizontalLayout {
                 spacing: 6px;
+                alignment: center;
 
                 Text {
                     text: "Already have an account?";

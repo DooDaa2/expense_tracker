@@ -1,13 +1,18 @@
-import { LineEdit, Button } from "std-widgets.slint";
+import { LineEdit, Button, ComboBox } from "std-widgets.slint";
 
 export component AddExpensePage {
 
-    in-out property <string> category;
+    in property <[string]> available_categories;
+    in-out property <int> selected_category_index: 0;
+    in property <float> parsed_amount;
+
     in-out property <string> name;
     in-out property <string> amount;
     in-out property <string> description;
+    in-out property <string> error;
 
     callback back_clicked();
+    callback amount_changed(string);
     callback save_clicked();
 
     Rectangle {
@@ -18,18 +23,16 @@ export component AddExpensePage {
         VerticalLayout {
             spacing: 20px;
 
-            // ===== HEADER =====
             Rectangle {
                 height: 200px;
                 background: @linear-gradient(
                     180deg,
-                    #438883 0%,
-                    #2F7E79 100%
+                    #3a7387 0%,
+                    #124559 50%
                 );
 
                 VerticalLayout {
                     padding: 24px;
-                    spacing: 12px;
 
                     HorizontalLayout {
                         alignment: space-between;
@@ -50,7 +53,6 @@ export component AddExpensePage {
                             color: white;
                             font-size: 18px;
                             font-weight: 600;
-                            
                         }
 
                         Rectangle { width: 24px; }
@@ -58,122 +60,137 @@ export component AddExpensePage {
                 }
             }
 
-            // ===== FORM CARD =====
             Rectangle {
-                height: 700px;
                 border-radius: 20px;
                 background: white;
 
                 VerticalLayout {
                     padding: 24px;
-                    spacing: 18px;
+                    spacing: 16px;
 
-                    // CATEGORY
                     Text {
                         text: "CATEGORY";
                         font-size: 12px;
                         font-weight: 600;
-                        color: #2f2f2f; 
-                        height:20px;
+                        height: 30px;
+                        color: #2f2f2f;
                     }
 
                     Rectangle {
                         height: 44px;
                         border-radius: 8px;
-                        background: #e0e0e0;
+                        background: #a3a3a3;
 
-                        LineEdit {
+                        ComboBox {
                             width: parent.width;
                             height: parent.height;
-                            text: root.category;
-                            placeholder-text: "Entertainment";
+
+                            model <=> root.available_categories;
+                            current-index <=> root.selected_category_index;
                         }
+
                     }
 
-                    // NAME
                     Text {
                         text: "NAME";
+                        height: 30px;
                         font-size: 12px;
                         font-weight: 600;
                         color: #2f2f2f;
-                        height:20px;
-
                     }
 
                     Rectangle {
                         height: 44px;
                         border-radius: 8px;
-                        background: #e0e0e0;
+                        background: #a3a3a3;
 
                         LineEdit {
                             width: parent.width;
                             height: parent.height;
-                            text: root.name;
+                            text <=> root.name;
                             placeholder-text: "Netflix";
                         }
                     }
 
-                    // AMOUNT
                     Text {
                         text: "AMOUNT";
                         font-size: 12px;
+                        height: 30px;
                         font-weight: 600;
                         color: #2f2f2f;
-                      height:20px;
-
                     }
 
                     Rectangle {
                         height: 44px;
                         border-radius: 8px;
-                        background: #e0e0e0;
+                        background: #a3a3a3;
 
                         LineEdit {
                             width: parent.width;
                             height: parent.height;
-                            text: root.amount;
-                            placeholder-text: "$ 48.00";
+                            text <=> root.amount;
+                            placeholder-text: "48.00";
+                            edited(text) => {
+                                root.amount_changed(self.text);
+                            }
                         }
-                    }
+                 }
 
-                    // DESCRIPTION
                     Text {
                         text: "DESCRIPTION";
+                        height: 30px;
                         font-size: 12px;
                         font-weight: 600;
                         color: #2f2f2f;
-                       height:20px;
-
                     }
 
                     Rectangle {
-                        height: 60px;
+                        height: 80px;
                         border-radius: 8px;
-                        background: #e0e0e0;
+                        background: #a3a3a3;
 
                         LineEdit {
                             width: parent.width;
                             height: parent.height;
-                            text: root.description;
+                            text <=> root.description;
                             placeholder-text: "Optional";
+        
+                            
                         }
                     }
 
-                    // SAVE BUTTON
-                    Rectangle {
+                    Text {
+                        height: 30px;
+                    }
+
+                    
+                        if root.error != "" : Text {
+                            text: root.error;
+                            color: #F95B51;
+                            height: 20px;
+                            font-size: 12px;
+                        }
+
+                   Rectangle {
                         height: 52px;
                         border-radius: 40px;
+                        background: @linear-gradient(180deg, #3a7387 0%, #124559 50%);
+                        opacity:
+                            root.parsed_amount > 0
+                            ? 1.0 : 0.5;
 
-                        background: @linear-gradient(
-                            180deg,
-                            #69AEA9 0%,
-                            #3F8782 100%
-                        );
+                        Text {
+                            text: "Save";
+                            color: white;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                            font-size: 16px;
+                            font-weight: 600;
+                        }
 
-                        Button {
-                            width: parent.width;
-                            height: parent.height;
-                            text: "Save Expense";
+                        TouchArea {
+                            enabled:
+                                root.parsed_amount > 0;
 
                             clicked => root.save_clicked();
                         }

@@ -51,34 +51,55 @@ impl UserService {
     has_lowercase && has_uppercase && has_digit
     }
 
+    pub fn get_user(&self, user_id: i32) -> Result<Option<crate::db::models::User>, AuthError> {
+    self.user_db
+        .get_user(user_id)
+        .map_err(|e| AuthError::DatabaseError(e.to_string()))
+}
 
-    pub fn register(&self, username: &str, email: &str, password: &str) -> Result<(), AuthError> {
-        if self.user_db.username_exists(username)
-            .map_err(|e| AuthError::DatabaseError(e.to_string()))? 
-        {
-            return Err(AuthError::UsernameTaken);
-        }
 
-        if !self.validate_email(email) {
-            return Err(AuthError::InvalidEmail);
-        }
+pub fn register(
+    &self,
+    username: &str, 
+    email: &str,
+    password: &str,
+) -> Result<(), AuthError> {
 
-        if !self.validate_password(password) {
-            return Err(AuthError::WeakPassword);
-        }
+    let username = username.trim();
+    let email = email.trim();
+    let password = password.trim();
 
-        self.user_db
-            .register_user(username, email, password)
-            .map_err(|e| AuthError::DatabaseError(e.to_string()))?;
-
-        Ok(())
+    if self.user_db.username_exists(username)
+        .map_err(|e| AuthError::DatabaseError(e.to_string()))?
+    {
+        return Err(AuthError::UsernameTaken);
     }
+
+    if !self.validate_email(email) {
+        return Err(AuthError::InvalidEmail);
+    }
+
+    if !self.validate_password(password) {
+        return Err(AuthError::WeakPassword);
+    }
+
+    self.user_db
+        .register_user(username, email, password)
+        .map_err(|e| AuthError::DatabaseError(e.to_string()))?;
+
+    Ok(())
+}
+
 
     pub fn login(&self, username: &str, password: &str) -> Result<i32, AuthError> {
-        match self.user_db.login(username, password) {
-            Ok(Some(user_id)) => Ok(user_id),
-            Ok(None) => Err(AuthError::InvalidCredentials),
-            Err(e) => Err(AuthError::DatabaseError(e.to_string())),
-        }
+    let username = username.trim();
+    let password = password.trim();
+
+    match self.user_db.login(username, password) {
+        Ok(Some(user_id)) => Ok(user_id),
+        Ok(None) => Err(AuthError::InvalidCredentials),
+        Err(e) => Err(AuthError::DatabaseError(e.to_string())),
     }
+}
+
 }
